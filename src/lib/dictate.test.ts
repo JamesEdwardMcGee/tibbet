@@ -55,6 +55,9 @@ describe('mergeDictation', () => {
     expect(mergeDictation(sentence, applyVoiceCommands('how are you insert question mark'))).toBe(
       'Hello. How are you?',
     );
+    expect(mergeDictation('Hello.', 'how are you')).toBe('Hello. How are you');
+    expect(mergeDictation('Hello. ', 'how are you')).toBe('Hello. How are you');
+    expect(mergeDictation('Hello,', 'how are you')).toBe('Hello, how are you');
   });
 
   it('keeps line breaks without adding spaces around them', () => {
@@ -77,6 +80,7 @@ describe('dictation helpers', () => {
     expect(isRecoverableRecognitionError('not-allowed')).toBe(false);
     expect(describeDictationError('not-allowed')).toContain('Microphone');
     expect(describeDictationError('audio-capture')).toContain('No microphone');
+    expect(describeDictationError('language-not-supported')).toContain('language pack');
     expect(describeDictationError('whatever')).toContain('try again');
   });
 

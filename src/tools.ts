@@ -42,7 +42,7 @@ export const TOOLS: ToolMeta[] = [
     title: 'Dictate',
     kicker: 'Voice typing',
     blurb:
-      'Talk instead of typing. Your words appear as you speak. Say simple commands for punctuation and line breaks, then copy the text or save it to Snippets.',
+      'Talk instead of typing. Your words appear as you speak and you can edit them on the page. Say simple commands for punctuation and line breaks, then copy the text or save it to Snippets.',
     cardBlurb: 'Speak your text. Add punctuation by voice. Copy it in one tap.',
     tone: 'sky',
     icon: Mic,
@@ -64,7 +64,7 @@ export const TOOLS: ToolMeta[] = [
     title: 'Macro Deck',
     kicker: 'One-click routines',
     blurb:
-      'Line up links, an email draft, and text to copy. One click does the whole routine: text goes to your clipboard, and the tabs open in order.',
+      'Line up links, an email draft, and text to copy. One click copies the text first, then asks the browser to open your links and drafts in order.',
     cardBlurb: 'Open your usual tabs, draft an email, and copy text in one click.',
     tone: 'butter',
     icon: Workflow,

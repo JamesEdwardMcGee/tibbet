@@ -13,10 +13,12 @@ import {
 } from './macros';
 
 describe('normalizeUrl', () => {
-  it('accepts web links and adds https when missing', () => {
+  it('accepts web links and adds a scheme when missing', () => {
     expect(normalizeUrl('example.com')).toBe('https://example.com/');
     expect(normalizeUrl('https://example.com/path?x=1')).toBe('https://example.com/path?x=1');
-    expect(normalizeUrl('localhost:3000')).toBe('https://localhost:3000/');
+    expect(normalizeUrl('example.com:8080')).toBe('https://example.com:8080/');
+    expect(normalizeUrl('localhost:3000')).toBe('http://localhost:3000/');
+    expect(normalizeUrl('192.168.1.5:8080')).toBe('http://192.168.1.5:8080/');
   });
 
   it('rejects unsafe or unusable values', () => {
@@ -25,6 +27,8 @@ describe('normalizeUrl', () => {
     expect(normalizeUrl('javascript:alert(1)')).toBeNull();
     expect(normalizeUrl('file:///etc/passwd')).toBeNull();
     expect(normalizeUrl('mailto:sam@example.com')).toBeNull();
+    expect(normalizeUrl('example.com:')).toBeNull();
+    expect(normalizeUrl('example.com:abc')).toBeNull();
   });
 });
 
@@ -80,8 +84,12 @@ describe('validateMacro and buildMacroPlan', () => {
 describe('macros storage helpers', () => {
   it('summarizes steps', () => {
     const starters = starterMacros(0);
-    expect(summarizeMacro(starters[0])).toBe('2 links · 1 copy');
+    expect(summarizeMacro(starters[0])).toBe('1 link · 1 copy');
     expect(summarizeMacro(starters[1])).toBe('1 email');
+    // Each starter must run fully with one click: browsers allow one new tab per click unless pop-ups are allowed.
+    for (const starter of starters) {
+      expect(buildMacroPlan(starter).targets.length).toBeLessThanOrEqual(1);
+    }
     expect(summarizeMacro({ id: 'x', title: '', updatedAt: 0, steps: [] })).toBe('No steps yet');
   });
 

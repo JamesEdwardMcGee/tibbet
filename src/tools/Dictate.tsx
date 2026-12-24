@@ -53,6 +53,18 @@ function loadStoredSnippets(): StoredSnippet[] {
   });
 }
 
+/** Remove every handler from a session and close it, so an old session can never append text again. */
+function detachRecognition(recognition: SpeechRecognitionLike): void {
+  recognition.onresult = null;
+  recognition.onerror = null;
+  recognition.onend = null;
+  try {
+    recognition.abort();
+  } catch {
+    // The session may already be closed.
+  }
+}
+
 export function Dictate() {
   const tool = TOOL_BY_ID.get('dictate')!;
   const showToast = useToast();
@@ -72,7 +84,7 @@ export function Dictate() {
   const shouldListenRef = useRef(false);
   const commandsRef = useRef(commandsOn);
   const langRef = useRef(lang);
-  const paperRef = useRef<HTMLDivElement>(null);
+  const transcriptRef = useRef<HTMLTextAreaElement>(null);
   const copiedTimer = useRef<number | null>(null);
 
   useEffect(() => {
@@ -90,9 +102,10 @@ export function Dictate() {
   }, [commandsOn]);
 
   useEffect(() => {
-    const node = paperRef.current;
+    if (status !== 'listening') return;
+    const node = transcriptRef.current;
     if (node) node.scrollTop = node.scrollHeight;
-  }, [text, interim]);
+  }, [text, interim, status]);
 
   useEffect(() => {
     if (status !== 'listening') return;
@@ -105,16 +118,7 @@ export function Dictate() {
       shouldListenRef.current = false;
       const recognition = recognitionRef.current;
       recognitionRef.current = null;
-      if (recognition) {
-        recognition.onresult = null;
-        recognition.onerror = null;
-        recognition.onend = null;
-        try {
-          recognition.abort();
-        } catch {
-          // The session may already be closed.
-        }
-      }
+      if (recognition) detachRecognition(recognition);
       if (copiedTimer.current !== null) window.clearTimeout(copiedTimer.current);
     },
     [],
@@ -125,6 +129,14 @@ export function Dictate() {
     if (!Ctor) {
       setError('Voice typing is not built into this browser. Open Tibbet in Microsoft Edge or Google Chrome.');
       return;
+    }
+
+    // Close any session left from before, so a late end event cannot wake it up again.
+    const previous = recognitionRef.current;
+    if (previous) {
+      shouldListenRef.current = false;
+      recognitionRef.current = null;
+      detachRecognition(previous);
     }
 
     let recognition: SpeechRecognitionLike;
@@ -146,6 +158,7 @@ export function Dictate() {
     setStatus('listening');
 
     recognition.onresult = (event) => {
+      if (recognitionRef.current !== recognition) return;
       let interimText = '';
       for (let index = event.resultIndex; index < event.results.length; index += 1) {
         const result = event.results[index];
@@ -163,26 +176,30 @@ export function Dictate() {
     };
 
     recognition.onerror = (event) => {
+      if (recognitionRef.current !== recognition) return;
       const code = event.error ?? 'unknown';
       if (isRecoverableRecognitionError(code)) return;
       shouldListenRef.current = false;
+      recognitionRef.current = null;
       setStatus('idle');
       setInterim('');
       setError(describeDictationError(code));
     };
 
     recognition.onend = () => {
+      if (recognitionRef.current !== recognition) return;
       if (!shouldListenRef.current) {
         setStatus('idle');
         return;
       }
       // Browsers end a session after a pause. Start a new one so hands-free dictation keeps going.
       window.setTimeout(() => {
-        if (!shouldListenRef.current) return;
+        if (recognitionRef.current !== recognition || !shouldListenRef.current) return;
         try {
           recognition.start();
         } catch {
           shouldListenRef.current = false;
+          if (recognitionRef.current === recognition) recognitionRef.current = null;
           setStatus('idle');
           setInterim('');
           setError(describeDictationError('unknown'));
@@ -195,7 +212,8 @@ export function Dictate() {
       recognition.start();
     } catch {
       shouldListenRef.current = false;
-      recognitionRef.current = null;
+      if (recognitionRef.current === recognition) recognitionRef.current = null;
+      detachRecognition(recognition);
       setStatus('idle');
       setError(describeDictationError('unknown'));
     }
@@ -208,14 +226,13 @@ export function Dictate() {
     const recognition = recognitionRef.current;
     recognitionRef.current = null;
     if (!recognition) return;
+    recognition.onresult = null;
+    recognition.onerror = null;
+    recognition.onend = null;
     try {
       recognition.stop();
     } catch {
-      try {
-        recognition.abort();
-      } catch {
-        // The session may already be closed.
-      }
+      detachRecognition(recognition);
     }
   }, []);
 
@@ -285,7 +302,7 @@ export function Dictate() {
       {!supported && (
         <div className="notice notice--warn" role="status">
           <Info size={18} aria-hidden="true" />
-          Voice typing is not built into this browser. Open Tibbet in Microsoft Edge, Google Chrome, or Firefox 160+ on a computer with a microphone.
+          Voice typing is not built into this browser. Open Tibbet in Microsoft Edge, Google Chrome, Firefox 160+, or Safari on a device with a microphone.
         </div>
       )}
       {error && (
@@ -298,7 +315,9 @@ export function Dictate() {
       <div className="dictate-layout">
         <section className="paper-card dictate-stage" aria-label="Dictation">
           <div className="dictate-bar">
-            <span className={`status-pill ${listening ? 'status-pill--speaking' : ''}`}>{listening ? 'Listening' : 'Ready'}</span>
+            <span className={`status-pill ${listening ? 'status-pill--speaking' : ''}`} role="status" aria-live="polite">
+              {listening ? 'Listening' : 'Ready'}
+            </span>
             <div className="dictate-bar-tools">
               <select
                 className="select dictate-lang"
@@ -328,16 +347,27 @@ export function Dictate() {
             </div>
           </div>
 
-          <div ref={paperRef} className={`dictate-paper ${listening ? 'is-live' : ''}`} role="region" aria-label="Transcript" tabIndex={0}>
-            {hasText || interim ? (
-              <p className="dictate-transcript">
-                <span>{text}</span>
+          <div className={`dictate-paper ${listening ? 'is-live' : ''}`} role="region" aria-label="Transcript">
+            {hasText ? (
+              <>
+                <textarea
+                  ref={transcriptRef}
+                  className="dictate-transcript"
+                  value={text}
+                  onChange={(event) => setText(event.target.value)}
+                  aria-label="Transcript text. You can edit it."
+                  spellCheck
+                />
                 {interim && (
-                  <span className="dictate-interim">
-                    {text && !/\s$/.test(text) && !/^[.,!?;:]/.test(interim) ? ' ' : ''}
+                  <p className="dictate-interim" aria-hidden="true">
+                    {!/\s$/.test(text) && !/^[.,!?;:]/.test(interim) ? ' ' : ''}
                     {interim}
-                  </span>
+                  </p>
                 )}
+              </>
+            ) : interim ? (
+              <p className="dictate-interim dictate-interim--solo" aria-hidden="true">
+                {interim}
               </p>
             ) : (
               <div className="dictate-placeholder">
@@ -422,9 +452,9 @@ export function Dictate() {
             <p className="eyebrow">Good to know</p>
             <ul>
               <li>Speak at a normal pace and pause between sentences.</li>
+              <li>After you speak, click the text to fix any word by hand.</li>
               <li>A headset or a quiet room means fewer slips.</li>
-              <li>Edge, Chrome, Firefox 160+, and Safari include voice typing.</li>
-              <li>Your words save as a draft, so a reload does not lose them.</li>
+              <li>Edge, Chrome, Firefox 160+, and Safari include voice typing. Drafts survive a reload.</li>
             </ul>
           </section>
         </aside>
@@ -433,8 +463,8 @@ export function Dictate() {
       <p className="privacy-strip">
         <ShieldCheck size={16} aria-hidden="true" />
         Dictate uses your browser’s speech recognition. Edge and Chrome usually send audio to their speech service to turn it
-        into text; Firefox 160 and later do it on your device. Tibbet does not receive, keep, or send your audio. Your draft
-        stays in this browser.
+        into text; Firefox 160 and later do it on your device. Other browsers follow their own speech settings. Tibbet does
+        not receive, keep, or send your audio. Your draft stays in this browser.
       </p>
     </div>
   );

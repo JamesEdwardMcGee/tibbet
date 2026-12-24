@@ -62,11 +62,13 @@ function loadMacros(): Macro[] {
 function describeRun(result: RunResult): string[] {
   const notes: string[] = [];
   if (result.copies > 0) {
-    notes.push(
-      result.copied === result.copies
-        ? `Copied ${result.copies === 1 ? '1 text block' : `${result.copies} text blocks`} to the clipboard.`
-        : `Copied ${result.copied} of ${result.copies} text blocks.`,
-    );
+    if (result.copied < result.copies) {
+      notes.push(`Copied ${result.copied} of ${result.copies} text blocks.`);
+    } else if (result.copies === 1) {
+      notes.push('Copied 1 text block to the clipboard.');
+    } else {
+      notes.push(`Copied ${result.copies} text blocks in order. The clipboard holds the last one.`);
+    }
   }
   if (result.opened > 0) notes.push(`Opened ${result.opened} ${pluralize(result.opened, 'tab', 'tabs')}.`);
   if (result.targets === 0 && result.copies === 0) notes.push('Nothing ran.');
@@ -76,8 +78,9 @@ function describeRun(result: RunResult): string[] {
 export function Macros() {
   const tool = TOOL_BY_ID.get('macros')!;
   const showToast = useToast();
-  const [macros, setMacros] = useState<Macro[]>(loadMacros);
-  const [selectedId, setSelectedId] = useState<string | null>(() => loadMacros()[0]?.id ?? null);
+  const [initialMacros] = useState<Macro[]>(loadMacros);
+  const [macros, setMacros] = useState<Macro[]>(initialMacros);
+  const [selectedId, setSelectedId] = useState<string | null>(() => initialMacros[0]?.id ?? null);
   const [errors, setErrors] = useState<MacroError[]>([]);
   const [result, setResult] = useState<RunResult | null>(null);
   const titleRef = useRef<HTMLInputElement>(null);
@@ -232,7 +235,8 @@ export function Macros() {
     if (plan.copies.length > 0) {
       if (copied === 0) parts.push('copy was blocked');
       else if (copyFailed) parts.push(`copied ${copied} of ${plan.copies.length} text blocks`);
-      else parts.push(`copied ${copied === 1 ? '1 text block' : `${copied} text blocks`}`);
+      else if (plan.copies.length === 1) parts.push('copied 1 text block');
+      else parts.push(`copied ${plan.copies.length} text blocks (the last one stays on the clipboard)`);
     }
     if (opened > 0) parts.push(`opened ${opened} ${pluralize(opened, 'tab', 'tabs')}`);
     if (blocked.length > 0) parts.push(`${blocked.length} ${pluralize(blocked.length, 'tab', 'tabs')} blocked`);
@@ -248,6 +252,8 @@ export function Macros() {
   const generalError = errors.find((error) => !error.stepId)?.message;
   const activeResult = selected && result?.macroId === selected.id ? result : null;
   const activeResultTrouble = activeResult ? activeResult.copied < activeResult.copies || activeResult.blocked.length > 0 : false;
+  const macShortcut =
+    typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent) ? '⌘' : 'Ctrl';
 
   return (
     <div className="tool-page macros-page">
@@ -300,6 +306,7 @@ export function Macros() {
 
           <p className="macros-list-foot">
             A macro runs only when you press Run. Text copies first, then links and email drafts open in new tabs.
+            Browsers allow one new tab per click unless you allow pop-ups for Tibbet.
           </p>
         </section>
 
@@ -511,7 +518,8 @@ export function Macros() {
                         Your browser blocked {activeResult.blocked.length}{' '}
                         {pluralize(activeResult.blocked.length, 'tab', 'tabs')}. Select{' '}
                         {activeResult.blocked.length === 1 ? 'the link' : 'the links'} below to open{' '}
-                        {activeResult.blocked.length === 1 ? 'it' : 'them'} by hand.
+                        {activeResult.blocked.length === 1 ? 'it' : 'them'} by hand. Allow pop-ups for Tibbet to open more tabs
+                        at once.
                       </p>
                       <div className="macro-result-links">
                         {activeResult.blocked.map((target, index) => (
@@ -537,7 +545,7 @@ export function Macros() {
 
               <div className="macros-editor-foot">
                 <span>Auto-saved on this device</span>
-                <span className="kbd-hint">Ctrl + Enter runs the macro</span>
+                <span className="kbd-hint">{macShortcut} + Enter runs the macro</span>
               </div>
             </>
           ) : (

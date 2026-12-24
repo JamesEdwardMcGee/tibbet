@@ -12,9 +12,9 @@
 
 | Tool | What it does | Nice details |
 | --- | --- | --- |
-| **Dictate** | Turns speech into text with your browser's speech recognition. | Voice commands with an “insert” prefix (“insert comma”, “insert period”, “insert new line”, and more), live interim words, 10 languages, voice-command switch, copy, save to Snippets, draft auto-save, clear with Undo, and plain-language microphone and network errors. |
+| **Dictate** | Turns speech into text with your browser's speech recognition. | Voice commands with an “insert” prefix (“insert comma”, “insert period”, “insert new line”, and more), live interim words, an editable transcript you can fix by hand, 10 languages, voice-command switch, copy, save to Snippets, draft auto-save, clear with Undo, and plain-language microphone and network errors. |
 | **Island** | A mini timer and pinned note that float above your other windows. | Opens an always-on-top window with Document Picture-in-Picture (Edge, Chrome, and other supporting desktop browsers). The compact bar shows the clock, play/pause, and a note preview. It expands to presets (3, 5, 10, 25 minutes), +1 minute, reset, and a note field. A soft chime plays when time is up. Falls back to a small popup window when always-on-top is not available, and shows a hint if the browser blocks it. |
-| **Macro Deck** | Runs a one-click routine: open links, draft an email, and copy text. | Three starter macros, a step editor (open link, draft email, copy text) with reorder and remove, helpful validation, copies text before opening tabs, shows blocked tabs as selectable links, `Ctrl+Enter` to run, delete with Undo, auto-save. |
+| **Macro Deck** | Runs a one-click routine: open links, draft an email, and copy text. | Three starter macros (each opens at most one tab, so a single click runs it all), a step editor (open link, draft email, copy text) with reorder and remove, helpful validation, copies text before opening tabs, shows blocked tabs as selectable links, `Ctrl+Enter` or `⌘+Enter` to run, delete with Undo, auto-save. If a macro copies several blocks, the clipboard keeps the last one. |
 | **Clean Paste** | Tidies messy text copied from PDFs, emails, and the web. | Six optional fixes: curly quotes, em/en dashes, hidden characters, spacing, list markers, empty lines. Live diff stats, one-click copy, `Ctrl+Enter` shortcut. |
 | **Privacy Blur** | Hides private parts of a screenshot before you share it. | Mosaic and blackout brushes in three sizes, undo, clear, copy, save PNG. Pixels are replaced, not just covered. Accepts drop, paste, or file picker. |
 | **Drop Chute** | Makes photos much smaller. | Up to 12 images at once; WebP, JPEG, or PNG; max width and quality controls; before/after sizes and savings; save one or all. |
@@ -40,7 +40,7 @@ npm install
 npm run dev        # http://localhost:3000
 npm run build      # type-check and build to dist/
 npm run preview    # serve dist/ on http://localhost:4173
-npm test           # 40 unit tests (clean, speech, dictate, macros, island)
+npm test           # 41 unit tests (clean, speech, dictate, macros, island)
 npm run typecheck
 npm run assets     # regenerate icons, store logo, share image, manifest JPEGs
 ```
@@ -89,7 +89,7 @@ docs/             Listing copy, privacy policy, Store submission runbook
 
 ## Known limits
 
-- **True OS-level hotkeys and key macros are not possible in a PWA.** Macro Deck runs routines inside the browser: it copies text and opens links and email drafts. It cannot press keys in other apps. Dictate also has no global hotkey; open Tibbet and press Start listening.
+- **True OS-level hotkeys and key macros are not possible in a PWA.** Macro Deck runs routines inside the browser: it copies text and opens links and email drafts. It cannot press keys in other apps. Browsers allow one new tab per click unless pop-ups are allowed for Tibbet, so extra tabs appear as links in the result card. Dictate also has no global hotkey; open Tibbet and press Start listening.
 - **Island always-on-top needs Document Picture-in-Picture.** Edge and Chrome on desktop support it. The real always-on-top window could not be opened in the headless test browser (it crashed that browser), so the PiP integration path was checked with a stand-in window and the small-window fallback was checked for real. Try the always-on-top window in Edge or Chrome on Windows.
 - **Dictate needs a microphone and browser speech support.** It was checked in headless Chrome with a simulated speech engine, not with a real microphone. Edge and Chrome usually send audio to their speech service, so they need an internet connection. Firefox 160+ on desktop recognizes speech on the device.
 - **Read-aloud voice quality and word highlighting depend on the browser and voice.** Spoken audio and word highlighting could not be heard or seen in the headless test browser.

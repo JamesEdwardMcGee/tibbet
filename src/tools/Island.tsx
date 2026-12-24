@@ -196,6 +196,7 @@ export function IslandLive({ standalone = false, onResize }: { standalone?: bool
                 key={minutes}
                 type="button"
                 className={`island-preset ${timer.minutes === minutes ? 'is-current' : ''}`}
+                aria-pressed={timer.minutes === minutes}
                 onClick={() => pickPreset(minutes)}
                 title={`Start a ${minutes} minute timer`}
               >
@@ -381,11 +382,16 @@ export function Island() {
 
       <div className="island-layout">
         <section className="paper-card island-setup" aria-label="Open the Island">
-          <p className="eyebrow">Always on top</p>
-          <h2>A tiny timer and note that float above your work.</h2>
+          <p className="eyebrow">{pipAvailable ? 'Always on top' : 'Small window'}</p>
+          <h2>
+            {pipAvailable
+              ? 'A tiny timer and note that float above your work.'
+              : 'A tiny timer and note that stay close at hand.'}
+          </h2>
           <p className="island-lead">
-            Open the Island in a small window that stays above other apps. Run a quick timer, pin a reminder, and keep
-            going without hunting for the tab.
+            {pipAvailable
+              ? 'Open the Island in a small window that stays above other apps. Run a quick timer, pin a reminder, and keep going without hunting for the tab.'
+              : 'Open the Island in a small window of its own. Run a quick timer, pin a reminder, and keep going without hunting for the tab.'}
           </p>
 
           <div className="island-demo" aria-hidden="true">
@@ -417,7 +423,9 @@ export function Island() {
                 </span>
               </div>
             </div>
-            <p className="island-demo-caption">Floats above your other windows</p>
+            <p className="island-demo-caption">
+              {pipAvailable ? 'Floats above your other windows' : 'Opens in its own small window'}
+            </p>
           </div>
 
           <div className="island-open-row">
@@ -432,7 +440,9 @@ export function Island() {
             <p className="island-open-note">
               {open
                 ? 'The Island is open. Drag it where you like, then use its controls to run the timer or edit the note.'
-                : 'One click opens it. Drag it anywhere on your screen.'}
+                : pipAvailable
+                  ? 'One click opens it. Drag it anywhere on your screen.'
+                  : 'One click opens it in a small window of its own.'}
             </p>
           </div>
 
@@ -492,7 +502,11 @@ export function Island() {
             <p className="eyebrow">How it works</p>
             <h3>Three small steps.</h3>
             <ol className="island-steps">
-              <li>Press Open Island. A small window appears above your other apps.</li>
+              <li>
+                {pipAvailable
+                  ? 'Press Open Island. A small window appears above your other apps.'
+                  : 'Press Open Island. A small window opens beside this tab.'}
+              </li>
               <li>Pick 3, 5, 10, or 25 minutes, or press play to start. Press the note line to type a reminder.</li>
               <li>Drag the window where you like. Close it with the close button when you are done.</li>
             </ol>

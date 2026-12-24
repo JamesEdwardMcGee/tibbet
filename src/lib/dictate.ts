@@ -83,8 +83,10 @@ export function mergeDictation(existing: string, addition: string): string {
   if (!existing.trim()) return chunk.replace(/^\n+/, '');
   if (/^\n/.test(chunk)) return existing.replace(/[ \t]+$/, '') + chunk;
   if (/^[.,!?;:]/.test(chunk)) return existing.replace(/[ \t]+$/, '') + chunk;
-  if (/\s$/.test(existing)) return existing + chunk;
-  return `${existing} ${chunk}`;
+  // After a full stop or a line break, start the next chunk with a capital letter.
+  const next = /(?:[.!?]|\n)[ \t]*$/.test(existing) ? capitalizeSentences(chunk) : chunk;
+  if (/\s$/.test(existing)) return existing + next;
+  return `${existing} ${next}`;
 }
 
 export function countWords(text: string): number {
@@ -166,7 +168,7 @@ export function describeDictationError(code: string): string {
     case 'network':
       return 'The speech service could not be reached. Check your connection, or try Microsoft Edge or Google Chrome.';
     case 'language-not-supported':
-      return 'This language is not ready in your browser. Pick another language and try again.';
+      return 'This language is not ready in your browser. Pick another language, or install its language pack if your browser offers one.';
     default:
       return 'Voice typing stopped with an error. Press Start listening to try again.';
   }

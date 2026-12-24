@@ -39,11 +39,11 @@ Use the final production URL for PWABuilder and the listing if you have publishe
 >
 > **THE NINE TOOLS**
 >
-> **Dictate** — Talk instead of typing. Press Start listening and your words appear on the page. Turn on voice commands and say “insert comma”, “insert period”, or “insert new line” to add punctuation and line breaks without touching the keyboard. Pick from 10 languages, copy the text, or save it to Snippets. Your draft saves on this device, so a reload does not lose it.
+> **Dictate** — Talk instead of typing. Press Start listening and your words appear on the page. Click the text to fix any word by hand before you copy or save it. Turn on voice commands and say “insert comma”, “insert period”, or “insert new line” to add punctuation and line breaks without touching the keyboard. Pick from 10 languages, copy the text, or save it to Snippets. Your draft saves on this device, so a reload does not lose it.
 >
 > **Island** — A mini timer and pinned note that float above your other windows. The compact bar shows the time left, a play or pause button, and a preview of your note. Open it to pick 3, 5, 10, or 25 minutes, add a minute, or type a reminder. A soft chime plays when the timer ends. Always-on-top uses Document Picture-in-Picture in browsers that support it, such as Microsoft Edge and Google Chrome on a computer; other browsers open a small normal window.
 >
-> **Macro Deck** — One-click routines. Line up links to open, an email draft to start, and text to copy. Press Run macro, and the text lands on your clipboard before the tabs open in order. Three starter macros are ready to edit: Morning launch, Follow-up email, and Wrap up the day. If the browser blocks a tab, Tibbet shows it as a link you can select.
+> **Macro Deck** — One-click routines. Line up links to open, an email draft to start, and text to copy. Press Run macro, and the text lands on your clipboard before the tabs open in order. If a macro copies more than one block, the clipboard keeps the last one. Three starter macros are ready to edit: Morning launch, Follow-up email, and Wrap up the day. Browsers allow one new tab per click unless you allow pop-ups for Tibbet; any blocked tab appears as a link you can select.
 >
 > **Clean Paste** — Paste text copied from a PDF, an email, or the web. Tibbet turns curly quotes straight, fixes dashes, removes hidden zero-width characters, tidies spacing, and strips list clutter. Copy the clean result with one click or Ctrl+Enter. Pick exactly which fixes you want.
 >
@@ -71,7 +71,7 @@ Use the final production URL for PWABuilder and the listing if you have publishe
 ## Product features (bullet list)
 
 - Nine tools in one calm, colourful deck: Dictate, Island, Macro Deck, Clean Paste, Privacy Blur, Drop Chute, Snippets, Desk Dial, and Read To Me
-- Dictate: voice typing with “insert” voice commands, 10 languages, copy, save to Snippets, and a saved draft
+- Dictate: voice typing with “insert” voice commands, 10 languages, an editable transcript, copy, save to Snippets, and a saved draft
 - Island: a floating mini timer and pinned note that stay above other windows, with presets, pause, +1 minute, and a soft chime
 - Macro Deck: one-click routines that copy text, open links, and start an email draft, with editable starter macros
 - Clean Paste fixes quotes, dashes, hidden characters, spacing, and list clutter

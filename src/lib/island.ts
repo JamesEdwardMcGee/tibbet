@@ -45,11 +45,15 @@ export function addIslandMinutes(timer: IslandTimer, minutes: number, now: numbe
     return {
       ...timer,
       minutes: Math.min(600, timer.minutes + minutes),
-      endsAt: timer.endsAt + minutes * 60_000,
+      endsAt: Math.min(now + 600 * 60_000, timer.endsAt + minutes * 60_000),
     };
   }
   if (timer.status === 'paused' && timer.left !== null) {
-    return { ...timer, minutes: Math.min(600, timer.minutes + minutes), left: timer.left + minutes * 60 };
+    return {
+      ...timer,
+      minutes: Math.min(600, timer.minutes + minutes),
+      left: Math.min(600 * 60, timer.left + minutes * 60),
+    };
   }
   if (timer.status === 'idle') {
     return { ...timer, minutes: Math.max(1, Math.min(600, timer.minutes + minutes)) };

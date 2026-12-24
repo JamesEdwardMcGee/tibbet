@@ -38,17 +38,25 @@ export function emptyStep(type: MacroStepType): MacroStep {
   return { id: makeLocalId('step'), type, url: '', text: '', to: '', subject: '', body: '' };
 }
 
-/** Accept only http(s) links. Bare domains get https:// added. */
+/** Accept only http(s) links. Bare domains and host:port get http(s):// added. */
 export function normalizeUrl(raw: string): string | null {
   let value = raw.trim();
   if (!value || /\s/.test(value)) return null;
 
-  const isLocalhost = /^localhost(:\d+)?(\/|$)/i.test(value);
-  if (!isLocalhost && !/^[a-z][a-z0-9+.-]*:/i.test(value)) {
-    if (!/^[^\s/]+\.[^\s/]+/.test(value)) return null;
-    value = `https://${value}`;
-  } else if (isLocalhost) {
-    value = `https://${value}`;
+  const localHost =
+    /^(localhost|127(?:\.\d{1,3}){3}|\[::1\]|10(?:\.\d{1,3}){3}|192\.168(?:\.\d{1,3}){2}|172\.(?:1[6-9]|2\d|3[01])(?:\.\d{1,3}){2})(?::\d+)?(?:[/?#]|$)/i;
+  if (localHost.test(value)) {
+    value = `http://${value}`;
+  } else if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(value)) {
+    if (/^[a-z][a-z0-9+.-]*:/i.test(value)) {
+      // Allow host:port such as example.com:8080, but reject schemes like mailto: or javascript:.
+      if (!/^[a-z0-9.-]+:\d+(?:[/?#]|$)/i.test(value)) return null;
+      value = `https://${value}`;
+    } else if (/^[^/?#]+\.[^/?#]+/.test(value) || /^[^/?#]+:\d+(?:[/?#]|$)/.test(value)) {
+      value = `https://${value}`;
+    } else {
+      return null;
+    }
   }
 
   try {
@@ -199,9 +207,8 @@ export function starterMacros(now = Date.now()): Macro[] {
       updatedAt: now,
       steps: [
         { id: 'starter-morning-1', type: 'link', url: 'https://calendar.google.com', text: '', to: '', subject: '', body: '' },
-        { id: 'starter-morning-2', type: 'link', url: 'https://mail.google.com', text: '', to: '', subject: '', body: '' },
         {
-          id: 'starter-morning-3',
+          id: 'starter-morning-2',
           type: 'copy',
           url: '',
           text: 'Top 3 for today:\n1. \n2. \n3. ',

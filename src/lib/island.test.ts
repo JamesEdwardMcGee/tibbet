@@ -37,6 +37,13 @@ describe('island timer', () => {
     expect(remainingSeconds(addIslandMinutes(finishIslandTimer(running), 1, 1000), 1000)).toBe(60);
   });
 
+  it('never grows past 600 minutes', () => {
+    const maxed = startIslandTimer(600, 0);
+    expect(remainingSeconds(addIslandMinutes(maxed, 5, 0), 0)).toBe(36_000);
+    const paused = pauseIslandTimer(maxed, 0);
+    expect(remainingSeconds(addIslandMinutes(paused, 5, 0), 0)).toBe(36_000);
+  });
+
   it('restores saved timers and finishes expired ones', () => {
     expect(restoreIslandTimer(null, 0)).toBeNull();
     expect(restoreIslandTimer({ status: 'weird' }, 0)).toBeNull();

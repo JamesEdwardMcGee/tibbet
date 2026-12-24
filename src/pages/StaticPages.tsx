@@ -93,7 +93,8 @@ export function PrivacyPage() {
           Dictate uses the speech recognition built into your browser. In Microsoft Edge and Google Chrome, speech
           recognition usually sends audio to the browser maker’s speech service to turn it into text. That audio
           is handled by the browser maker under its own privacy policy. Firefox 160 and later do speech recognition
-          on your device. Tibbet does not receive, keep, or send your audio or transcript. If you do not want audio
+          on your device, and other browsers follow their own speech settings. Tibbet does not receive, keep, or send
+          your audio or transcript. If you do not want audio
           to leave your device, use a browser that does speech recognition on your device. Voice typing needs a
           microphone, and some browsers also need an internet connection.
         </p>
