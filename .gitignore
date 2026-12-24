@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+*.local
+
+# Generated assets (recreated by `npm run assets`, which `npm run build` runs first)
+public/icons/
+public/screenshots/
+public/og-image.png
+store-assets/store-logo-300.png
+
+# Editors and OS files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Logs
+*.log
+npm-debug.log*
+
+# Local tool state
+.tibbet-site
+*.tsbuildinfo
+
+# Working screenshots and visual review captures
+store-assets/review/

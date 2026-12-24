@@ -1,0 +1,111 @@
+{
+  "name": "Tibbet — little tools that feel good",
+  "short_name": "Tibbet",
+  "description": "Six little tools for everyday computer chores: clean pasted text, a tactile desk timer, private image blur, read-aloud, image slimming, and snippets. Works offline. No account.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#F4EFE6",
+  "theme_color": "#1E3B30",
+  "lang": "en-GB",
+  "dir": "ltr",
+  "categories": ["productivity", "utilities"],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshots/01-tibbet-home.jpg",
+      "sizes": "1440x900",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "The Tibbet deck with six tools ready to use"
+    },
+    {
+      "src": "/screenshots/02-clean-paste.jpg",
+      "sizes": "1440x900",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Clean Paste tidies copied text as you type"
+    },
+    {
+      "src": "/screenshots/03-desk-dial.jpg",
+      "sizes": "1440x900",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Desk Dial timer set to 25 minutes"
+    },
+    {
+      "src": "/screenshots/04-privacy-blur.jpg",
+      "sizes": "1440x900",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Privacy Blur hides private details in a screenshot"
+    },
+    {
+      "src": "/screenshots/05-drop-chute.jpg",
+      "sizes": "1440x900",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Drop Chute makes photos smaller"
+    },
+    {
+      "src": "/screenshots/06-read-to-me.jpg",
+      "sizes": "1440x900",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Read To Me reads text aloud and follows along"
+    },
+    {
+      "src": "/screenshots/07-snippets.jpg",
+      "sizes": "1440x900",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Snippets keeps text you use often one click away"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Clean Paste",
+      "short_name": "Clean Paste",
+      "description": "Tidy messy copied text",
+      "url": "/tools/clean-paste",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Desk Dial",
+      "short_name": "Desk Dial",
+      "description": "Set a timer with a dial",
+      "url": "/tools/desk-dial",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Privacy Blur",
+      "short_name": "Privacy Blur",
+      "description": "Hide private parts of an image",
+      "url": "/tools/privacy-blur",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}
