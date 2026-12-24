@@ -36,7 +36,7 @@ export function PrivacyPage() {
     <PageShell
       eyebrow="Privacy"
       title="Your stuff stays yours."
-      lead="Tibbet has no accounts, no ads, no analytics, and no tracking. The tools run on your device."
+      lead="Tibbet has no accounts, no ads, no analytics, and no tracking. The tools run on your device, and files and notes stay in your browser."
     >
       <div className="paper-card static-card prose">
         <p className="updated">Last updated: 24 December 2026</p>
@@ -44,7 +44,7 @@ export function PrivacyPage() {
         <h2>The short version</h2>
         <p>
           Tibbet does not collect, store, sell, or share your personal data. We do not run a server that receives
-          your text, images, or snippets. The app has no sign-up and no usage limits.
+          your text, images, notes, or snippets. The app has no sign-up and no usage limits.
         </p>
 
         <h2>What stays on your device</h2>
@@ -63,6 +63,18 @@ export function PrivacyPage() {
             <strong>Snippets</strong> saves your snippets, and <strong>Clean Paste</strong> saves your recipe
             choices, in the local storage of this browser or app on this device.
           </li>
+          <li>
+            <strong>Dictate</strong> saves your transcript as a draft in local storage. When you press Save to
+            Snippets, the text joins your snippets on this device. See the next section for how speech recognition
+            works.
+          </li>
+          <li>
+            <strong>Island</strong> keeps its timer and pinned note in local storage, so they are there next time.
+          </li>
+          <li>
+            <strong>Macro Deck</strong> saves your macros in local storage. When you press Run, it copies the text
+            you chose and opens the links and email drafts you set up in new tabs.
+          </li>
         </ul>
         <p>
           You can remove this local data at any time. In a browser, clear the site data for Tibbet. In the desktop
@@ -76,10 +88,20 @@ export function PrivacyPage() {
           voices. Tibbet itself does not receive or record your text or audio.
         </p>
 
+        <h2>Dictate and your speech service</h2>
+        <p>
+          Dictate uses the speech recognition built into your browser. In Microsoft Edge and Google Chrome, speech
+          recognition usually sends audio to the browser maker’s speech service to turn it into text. That audio
+          is handled by the browser maker under its own privacy policy. Firefox 160 and later do speech recognition
+          on your device. Tibbet does not receive, keep, or send your audio or transcript. If you do not want audio
+          to leave your device, use a browser that does speech recognition on your device. Voice typing needs a
+          microphone, and some browsers also need an internet connection.
+        </p>
+
         <h2>Clipboard</h2>
         <p>
-          Tibbet reads or writes your clipboard only when you press Paste, Copy, or Save. The clipboard is used
-          for that action only.
+          Tibbet reads or writes your clipboard only when you press Paste, Copy, or Run (in Macro Deck). The
+          clipboard is used for that action only.
         </p>
 
         <h2>Website, Store, and hosting</h2>
@@ -136,8 +158,32 @@ export function SupportPage() {
 
           <h3>Where are my snippets and settings?</h3>
           <p>
-            They stay in this browser or app on this device. There is no Tibbet account and no cloud sync. Clearing
-            site data or uninstalling removes them, so keep your own copy of anything important.
+            They stay in this browser or app on this device. That includes snippets, macros, your Dictate draft, the
+            Island timer and note, and tool settings. There is no Tibbet account and no cloud sync. Clearing site data
+            or uninstalling removes them, so keep your own copy of anything important.
+          </p>
+
+          <h3>Dictate does not start, or no words appear.</h3>
+          <p>
+            Voice typing needs a browser with speech recognition and a microphone. Recent versions of Microsoft
+            Edge, Google Chrome, Firefox (160 and later), and Safari include it; Firefox on Android does not.
+            Allow microphone access when the browser asks, and check that the right microphone is selected in
+            your system sound settings. Edge and Chrome usually use an internet speech service, so they need a
+            connection. Firefox 160 and later work on your device.
+          </p>
+
+          <h3>The Island does not stay on top of other windows.</h3>
+          <p>
+            Always-on-top uses a browser feature called Document Picture-in-Picture. Microsoft Edge and Google
+            Chrome on a computer support it. Other browsers open the Island in a normal small window. If no window
+            opens, allow pop-ups for Tibbet in your browser.
+          </p>
+
+          <h3>A macro opened no tabs.</h3>
+          <p>
+            Browsers can block pop-up tabs. When that happens, the result card shows the links Tibbet could not open.
+            Select each link to open it by hand, or allow pop-ups for Tibbet. Macros open links in new tabs only when
+            you press Run macro.
           </p>
 
           <h3>Read To Me has no voice, or stops talking.</h3>

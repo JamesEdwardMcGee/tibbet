@@ -12,6 +12,9 @@ import { PrivacyBlur } from './tools/PrivacyBlur';
 import { ReadToMe } from './tools/ReadToMe';
 import { DropChute } from './tools/DropChute';
 import { Snippets } from './tools/Snippets';
+import { Dictate } from './tools/Dictate';
+import { Island, IslandLive } from './tools/Island';
+import { Macros } from './tools/Macros';
 
 type InstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -34,6 +37,12 @@ function renderPage(path: string): ReactNode {
       return <DropChute />;
     case '/tools/snippets':
       return <Snippets />;
+    case '/tools/dictate':
+      return <Dictate />;
+    case '/tools/island':
+      return <Island />;
+    case '/tools/macros':
+      return <Macros />;
     case '/privacy':
       return <PrivacyPage />;
     case '/support':
@@ -171,11 +180,11 @@ function Shell() {
           <div className="privacy-note">
             <ShieldCheck size={17} aria-hidden="true" />
             <p>
-              <strong>Private by default.</strong> Nothing you type, paste, or drop leaves this device.
+              <strong>Private by default.</strong> Files, notes, and macros stay on this device.
             </p>
           </div>
           <div className="side-bottom">
-            <span>Tibbet v1.0.0</span>
+            <span>Tibbet v1.1.0</span>
             <span className="side-links">
               <Link to="/privacy">Privacy</Link>
               <span aria-hidden="true">·</span>
@@ -233,7 +242,15 @@ function Shell() {
   );
 }
 
+function isFloatingIsland(): boolean {
+  if (typeof window === 'undefined') return false;
+  return window.location.pathname.replace(/\/+$/, '') === '/tools/island' && new URLSearchParams(window.location.search).has('float');
+}
+
 export default function App() {
+  const [floating] = useState(isFloatingIsland);
+  if (floating) return <IslandLive standalone />;
+
   return (
     <RouterProvider>
       <ToastProvider>

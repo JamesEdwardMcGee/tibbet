@@ -27,17 +27,23 @@ Use the final production URL for PWABuilder and the listing if you have publishe
 
 ## Short description
 
-> Six small, satisfying tools in one tidy app: clean copied text, a tactile timer, private image blur, read-aloud, image slimming, and snippets. No account. Nothing leaves your device.
+> Nine tidy tools in one calm app: voice typing, a floating timer and note, one-click routines, text and image fixes, read-aloud, and snippets. No account.
 
-(193 characters.)
+(153 characters.)
 
 ## Full description
 
-> Tibbet is a small deck of six tidy tools for everyday computer chores. Each one does a single job well, looks good doing it, and keeps your work on your own device.
+> Tibbet is a small deck of nine tidy tools for everyday computer chores. Each one does a single job well, looks good doing it, and keeps your work on your own device.
 >
 > No account. No ads. No analytics. No clutter.
 >
-> **THE SIX TOOLS**
+> **THE NINE TOOLS**
+>
+> **Dictate** — Talk instead of typing. Press Start listening and your words appear on the page. Turn on voice commands and say “insert comma”, “insert period”, or “insert new line” to add punctuation and line breaks without touching the keyboard. Pick from 10 languages, copy the text, or save it to Snippets. Your draft saves on this device, so a reload does not lose it.
+>
+> **Island** — A mini timer and pinned note that float above your other windows. The compact bar shows the time left, a play or pause button, and a preview of your note. Open it to pick 3, 5, 10, or 25 minutes, add a minute, or type a reminder. A soft chime plays when the timer ends. Always-on-top uses Document Picture-in-Picture in browsers that support it, such as Microsoft Edge and Google Chrome on a computer; other browsers open a small normal window.
+>
+> **Macro Deck** — One-click routines. Line up links to open, an email draft to start, and text to copy. Press Run macro, and the text lands on your clipboard before the tabs open in order. Three starter macros are ready to edit: Morning launch, Follow-up email, and Wrap up the day. If the browser blocks a tab, Tibbet shows it as a link you can select.
 >
 > **Clean Paste** — Paste text copied from a PDF, an email, or the web. Tibbet turns curly quotes straight, fixes dashes, removes hidden zero-width characters, tidies spacing, and strips list clutter. Copy the clean result with one click or Ctrl+Enter. Pick exactly which fixes you want.
 >
@@ -53,42 +59,48 @@ Use the final production URL for PWABuilder and the listing if you have publishe
 >
 > **BUILT TO STAY YOURS**
 >
-> - Private by default: text, images, and snippets are handled on your device and are never uploaded to us.
-> - Works offline: after the first load, the web app and installed copy keep working without a connection.
+> - No account and no Tibbet servers: snippets, macros, dictation drafts, Island notes, and settings stay in your browser on your device.
+> - Works offline: after the first load, the web app and installed copy keep working without a connection. Voice typing and online voices need a connection in most browsers.
 > - Installable: use it in the browser, install it as an app, or get it from the Microsoft Store on Windows.
 > - Comfortable everywhere: a calm, high-contrast layout with clear type, large controls, touch support, and keyboard-friendly controls.
 >
-> Tibbet 1.0 includes the six tools above. More little tools are on the workbench.
+> Tibbet 1.1 includes the nine tools above. More little tools are on the workbench: Grab Text (copy words from a screenshot), Clip Stash (clipboard history), Color Pick, and Local Whisper (offline voice typing with a small open model).
 >
-> **Notes:** Read-aloud voice quality and word highlighting depend on the voices your device provides, and some browser voices use an internet service. Privacy Blur replaces the pixels in the saved copy; always check the result before you share it.
+> **Notes:** Dictate uses your browser's speech recognition. In Microsoft Edge and Google Chrome, audio usually goes to the browser maker's speech service to become text; Firefox 160 and later recognize speech on your device. Tibbet does not receive or keep your audio. Always-on-top for Island needs a browser with Document Picture-in-Picture; other browsers open a small normal window. Read-aloud voice quality and word highlighting depend on the voices your device provides. Privacy Blur replaces the pixels in the saved copy; always check the result before you share it.
 
 ## Product features (bullet list)
 
-- Six tools in one calm, colourful deck
+- Nine tools in one calm, colourful deck: Dictate, Island, Macro Deck, Clean Paste, Privacy Blur, Drop Chute, Snippets, Desk Dial, and Read To Me
+- Dictate: voice typing with “insert” voice commands, 10 languages, copy, save to Snippets, and a saved draft
+- Island: a floating mini timer and pinned note that stay above other windows, with presets, pause, +1 minute, and a soft chime
+- Macro Deck: one-click routines that copy text, open links, and start an email draft, with editable starter macros
 - Clean Paste fixes quotes, dashes, hidden characters, spacing, and list clutter
 - Desk Dial timer with a draggable knob, presets, keyboard control, chime, and optional desktop alert
 - Privacy Blur hides private details with mosaic or blackout brushes
 - Drop Chute converts up to 12 images to WebP, JPEG, or PNG with live size savings
 - Read To Me reads text aloud with voice and speed controls plus pause, resume, and stop
 - Snippets save, search, and copy the text you reuse most
-- Private by default: no accounts, no ads, no analytics, no uploads
+- No accounts, no ads, no analytics; macros, notes, drafts, and snippets stay on your device
 - Works offline after the first load
 
 ## Search keywords
 
-`tibbet`, `productivity`, `utilities`, `toolbox`, `timer`, `desk timer`, `pomodoro`, `text cleaner`, `clean paste`, `redact screenshot`, `blur image`, `image compressor`, `webp converter`, `read aloud`, `text to speech`, `snippets`, `clipboard`, `privacy`, `offline`
+`tibbet`, `productivity`, `utilities`, `toolbox`, `voice typing`, `dictation`, `speech to text`, `voice commands`, `floating timer`, `picture-in-picture`, `macro`, `routine`, `clipboard`, `timer`, `desk timer`, `pomodoro`, `text cleaner`, `clean paste`, `redact screenshot`, `blur image`, `image compressor`, `webp converter`, `read aloud`, `text to speech`, `snippets`, `privacy`, `offline`
 
 ## Screenshots (desktop, in this order)
 
-All seven are PNG, 1440 × 900 px (above the 1366 × 768 minimum), 50 MB limit not an issue.
+All ten are PNG, 1440 × 900 px (above the 1366 × 768 minimum), 50 MB limit not an issue. Ten is the maximum the Store accepts for screenshots.
 
-1. `store-assets/screenshots/01-tibbet-home.png` — The deck: six tools on one hub.
-2. `store-assets/screenshots/02-clean-paste.png` — Clean Paste tidying a messy sample.
-3. `store-assets/screenshots/03-desk-dial.png` — Desk Dial set to 25 minutes.
-4. `store-assets/screenshots/04-privacy-blur.png` — Privacy Blur with private details blacked out.
-5. `store-assets/screenshots/05-drop-chute.png` — Drop Chute showing two slimmed photos and savings.
-6. `store-assets/screenshots/06-read-to-me.png` — Read To Me with sample text ready to read.
-7. `store-assets/screenshots/07-snippets.png` — Snippets with the starter snippets.
+1. `store-assets/screenshots/01-tibbet-home.png` — The deck: nine tools on one hub.
+2. `store-assets/screenshots/02-dictate.png` — Dictate with a finished transcript and the voice command list.
+3. `store-assets/screenshots/03-island.png` — Island with the close-up timer and note preview.
+4. `store-assets/screenshots/04-macro-deck.png` — Macro Deck with the Morning launch routine.
+5. `store-assets/screenshots/05-clean-paste.png` — Clean Paste tidying a messy sample.
+6. `store-assets/screenshots/06-desk-dial.png` — Desk Dial set to 25 minutes.
+7. `store-assets/screenshots/07-privacy-blur.png` — Privacy Blur with private details blacked out.
+8. `store-assets/screenshots/08-drop-chute.png` — Drop Chute showing two slimmed photos and savings.
+9. `store-assets/screenshots/09-read-to-me.png` — Read To Me with sample text ready to read.
+10. `store-assets/screenshots/10-snippets.png` — Snippets with the starter snippets.
 
 Store logo (1:1, 300 × 300 px): `store-assets/store-logo-300.png`.
 
@@ -97,12 +109,12 @@ Store logo (1:1, 300 × 300 px): `store-assets/store-logo-300.png`.
 Complete the IARC questionnaire truthfully. Based on the app, it should rate Everyone / 3+:
 
 - No ads, no in-app purchases, no user-generated content shared with others, no social features.
-- No collection or sharing of personal data, location, or identifiers.
+- Tibbet itself collects or shares no personal data, location, or identifiers. Dictate uses the browser's speech recognition; in Edge and Chrome, the browser maker's speech service turns speech into text.
 - No violence, gambling, sexual content, drugs, or scary content.
 
 ## What's new in this version
 
-> First release of Tibbet: Clean Paste, Desk Dial, Privacy Blur, Drop Chute, Read To Me, and Snippets. Works offline in the browser and in installed copies.
+> Version 1.1.0 adds three new tools: Dictate (voice typing with simple spoken punctuation commands), Island (a floating mini timer and note that stay above other windows), and Macro Deck (one-click routines that open links, draft an email, and copy text). The deck now has nine tools, and the four workshop ideas are updated: Grab Text, Clip Stash, Color Pick, and Local Whisper.
 
 ## Pricing and availability
 
@@ -114,4 +126,4 @@ Complete the IARC questionnaire truthfully. Based on the app, it should rate Eve
 
 ## Notes for certification (optional)
 
-> Tibbet is a static PWA. It has no sign-in, no purchases, no ads, and no server. All text and image processing happens on the device. Read To Me uses the browser's built-in speech voices. The Store package is a PWA wrapper; updates to the site reach installed users on launch.
+> Tibbet is a static PWA. It has no sign-in, no purchases, no ads, and no Tibbet server. Text, image, snippet, macro, and note processing happens in the browser on the device. Read To Me uses the browser's built-in speech voices. Dictate asks for microphone access when the user presses Start listening and uses the browser's speech recognition; Edge and Chrome usually send audio to the browser maker's speech service. Island opens an always-on-top timer and note window with Document Picture-in-Picture where the browser supports it, and a small normal window otherwise. The Store package is a PWA wrapper; updates to the site reach installed users on launch.

@@ -1,8 +1,28 @@
-import { ClipboardCheck, EyeOff, ImageDown, StickyNote, Timer, Volume2, type LucideIcon } from 'lucide-react';
+import {
+  ClipboardCheck,
+  EyeOff,
+  ImageDown,
+  Mic,
+  PictureInPicture2,
+  StickyNote,
+  Timer,
+  Volume2,
+  Workflow,
+  type LucideIcon,
+} from 'lucide-react';
 
 export type ToolTone = 'orange' | 'butter' | 'sky' | 'forest' | 'peach' | 'paper';
 
-export type ToolId = 'clean-paste' | 'desk-dial' | 'privacy-blur' | 'read-to-me' | 'drop-chute' | 'snippets';
+export type ToolId =
+  | 'dictate'
+  | 'island'
+  | 'macros'
+  | 'clean-paste'
+  | 'privacy-blur'
+  | 'drop-chute'
+  | 'snippets'
+  | 'desk-dial'
+  | 'read-to-me';
 
 export type ToolMeta = {
   id: ToolId;
@@ -17,6 +37,39 @@ export type ToolMeta = {
 
 export const TOOLS: ToolMeta[] = [
   {
+    id: 'dictate',
+    path: '/tools/dictate',
+    title: 'Dictate',
+    kicker: 'Voice typing',
+    blurb:
+      'Talk instead of typing. Your words appear as you speak. Say simple commands for punctuation and line breaks, then copy the text or save it to Snippets.',
+    cardBlurb: 'Speak your text. Add punctuation by voice. Copy it in one tap.',
+    tone: 'sky',
+    icon: Mic,
+  },
+  {
+    id: 'island',
+    path: '/tools/island',
+    title: 'Island',
+    kicker: 'Floating timer and note',
+    blurb:
+      'Keep a small timer and a pinned note on top of your other windows. Use it for focus sprints, quick reminders, or a number you need to see.',
+    cardBlurb: 'A mini timer and note that float above your other windows.',
+    tone: 'forest',
+    icon: PictureInPicture2,
+  },
+  {
+    id: 'macros',
+    path: '/tools/macros',
+    title: 'Macro Deck',
+    kicker: 'One-click routines',
+    blurb:
+      'Line up links, an email draft, and text to copy. One click does the whole routine: text goes to your clipboard, and the tabs open in order.',
+    cardBlurb: 'Open your usual tabs, draft an email, and copy text in one click.',
+    tone: 'butter',
+    icon: Workflow,
+  },
+  {
     id: 'clean-paste',
     path: '/tools/clean-paste',
     title: 'Clean Paste',
@@ -27,16 +80,6 @@ export const TOOLS: ToolMeta[] = [
     icon: ClipboardCheck,
   },
   {
-    id: 'desk-dial',
-    path: '/tools/desk-dial',
-    title: 'Desk Dial',
-    kicker: 'Tactile timer',
-    blurb: 'Turn the knob to set a timer. Start it, forget it, and let a soft chime bring you back.',
-    cardBlurb: 'A round timer you set by dragging a knob. Soft bell included.',
-    tone: 'butter',
-    icon: Timer,
-  },
-  {
     id: 'privacy-blur',
     path: '/tools/privacy-blur',
     title: 'Privacy Blur',
@@ -45,16 +88,6 @@ export const TOOLS: ToolMeta[] = [
     cardBlurb: 'Hide passwords, names, and messages before you share.',
     tone: 'sky',
     icon: EyeOff,
-  },
-  {
-    id: 'read-to-me',
-    path: '/tools/read-to-me',
-    title: 'Read To Me',
-    kicker: 'Read-aloud',
-    blurb: 'Paste an article or a note, press play, and follow along as your device reads it aloud.',
-    cardBlurb: 'Turn any text into audio with the voices on your device.',
-    tone: 'forest',
-    icon: Volume2,
   },
   {
     id: 'drop-chute',
@@ -75,6 +108,26 @@ export const TOOLS: ToolMeta[] = [
     cardBlurb: 'Save the text you reuse and copy it in one click.',
     tone: 'paper',
     icon: StickyNote,
+  },
+  {
+    id: 'desk-dial',
+    path: '/tools/desk-dial',
+    title: 'Desk Dial',
+    kicker: 'Tactile timer',
+    blurb: 'Turn the knob to set a timer. Start it, forget it, and let a soft chime bring you back.',
+    cardBlurb: 'A round timer you set by dragging a knob. Soft bell included.',
+    tone: 'butter',
+    icon: Timer,
+  },
+  {
+    id: 'read-to-me',
+    path: '/tools/read-to-me',
+    title: 'Read To Me',
+    kicker: 'Read-aloud',
+    blurb: 'Paste an article or a note, press play, and follow along as your device reads it aloud.',
+    cardBlurb: 'Turn any text into audio with the voices on your device.',
+    tone: 'forest',
+    icon: Volume2,
   },
 ];
 

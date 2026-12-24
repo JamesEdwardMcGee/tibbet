@@ -8,7 +8,7 @@ Published version: https://tibbet-1wdlzq-preview.freebuff.site/privacy (producti
 
 ## The short version
 
-Tibbet has no accounts, no ads, no analytics, and no tracking. We do not run a server that receives your text, images, or snippets. The tools run on your device.
+Tibbet has no accounts, no ads, no analytics, and no tracking. We do not run a server that receives your text, images, notes, or snippets. The tools run on your device, and files and notes stay in your browser.
 
 ## What stays on your device
 
@@ -17,6 +17,9 @@ Tibbet has no accounts, no ads, no analytics, and no tracking. We do not run a s
 - **Privacy Blur** and **Drop Chute** read images into memory, edit them on a canvas, and save a copy only when you press Save. Images are never uploaded.
 - **Read To Me** passes your text to your browser's or operating system's speech engine. Tibbet does not receive or record your text or audio.
 - **Snippets** saves your snippets, and Clean Paste saves your recipe choices, in the local storage of this browser or app on this device.
+- **Dictate** saves your transcript as a draft in local storage. When you press Save to Snippets, the text joins your snippets on this device. See “Dictate and your speech service” below for how speech recognition works.
+- **Island** keeps its timer and pinned note in local storage, so they are there next time.
+- **Macro Deck** saves your macros in local storage. When you press Run, it copies the text you chose and opens the links and email drafts you set up in new tabs.
 
 You can remove this local data at any time. In a browser, clear the site data for Tibbet. In the desktop or Store app, uninstall the app or clear its app data. Snippets are not backed up anywhere, so keep your own copy of anything important.
 
@@ -24,9 +27,13 @@ You can remove this local data at any time. In a browser, clear the site data fo
 
 Read To Me asks your browser or operating system to read text aloud. Many voices work on your device. Some browser voices use an internet service run by the browser maker. The voice list marks on-device voices. Pick a voice marked "on device" for private text.
 
+## Dictate and your speech service
+
+Dictate uses the speech recognition built into your browser. In Microsoft Edge and Google Chrome, speech recognition usually sends audio to the browser maker's speech service to turn it into text. That audio is handled by the browser maker under its own privacy policy. Firefox 160 and later do speech recognition on your device. Tibbet does not receive, keep, or send your audio or transcript. If you do not want audio to leave your device, use a browser that does speech recognition on your device. Voice typing needs a microphone, and some browsers also need an internet connection.
+
 ## Clipboard
 
-Tibbet reads or writes your clipboard only when you press Paste, Copy, or Save. The clipboard is used for that action only.
+Tibbet reads or writes your clipboard only when you press Paste, Copy, or Run (in Macro Deck). The clipboard is used for that action only.
 
 ## Notifications
 

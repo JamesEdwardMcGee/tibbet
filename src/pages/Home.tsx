@@ -4,19 +4,22 @@ import { TOOLS, type ToolId } from '../tools';
 import { TOOL_ART } from '../components/ToolArt';
 
 const CARD_SPANS: Record<ToolId, 4 | 5 | 7> = {
+  dictate: 7,
+  island: 5,
+  macros: 5,
   'clean-paste': 7,
-  'desk-dial': 5,
   'privacy-blur': 4,
-  'read-to-me': 4,
   'drop-chute': 4,
-  snippets: 5,
+  snippets: 4,
+  'desk-dial': 5,
+  'read-to-me': 7,
 };
 
 const COMING_SOON = [
-  { title: 'Type Tones', hint: 'Satisfying sounds for every key', tone: 'orange' },
-  { title: 'Focus Spotlight', hint: 'A calm ring of light to work inside', tone: 'butter' },
-  { title: 'Local Dictation', hint: 'Private voice typing with a small open model', tone: 'sky' },
-  { title: 'Recap', hint: 'Turn long notes into short ones, on your device', tone: 'forest' },
+  { title: 'Grab Text', hint: 'Copy words out of any screenshot', tone: 'sky' },
+  { title: 'Clip Stash', hint: 'Keep the last things you copied', tone: 'butter' },
+  { title: 'Color Pick', hint: 'Pick any color on your screen', tone: 'orange' },
+  { title: 'Local Whisper', hint: 'Offline voice typing with a small open model', tone: 'forest' },
 ];
 
 function HeroDeck() {
@@ -79,7 +82,7 @@ function HeroDeck() {
 
       <div className="hero-badge">
         <span className="hero-badge-dot" />
-        6 tools · one deck
+        9 tools · one deck
       </div>
       <Sparkles className="hero-spark hero-spark--one" size={28} />
       <Sparkles className="hero-spark hero-spark--two" size={19} />
@@ -110,12 +113,12 @@ export function Home() {
             <em>Good days.</em>
           </h1>
           <p className="hero-sub">
-            Six small, satisfying tools that make everyday computer chores feel good. No sign-up. No clutter.
-            Nothing leaves your device.
+            Nine small, satisfying tools that make everyday computer chores feel good. No sign-up. No clutter.
+            Files and notes stay on your device.
           </p>
           <div className="hero-actions">
-            <Link to="/tools/clean-paste" className="btn btn--dark btn--large">
-              Open Clean Paste
+            <Link to="/tools/dictate" className="btn btn--dark btn--large">
+              Open Dictate
               <ArrowUpRight size={18} strokeWidth={2.4} aria-hidden="true" />
             </Link>
             <a href="#tools" className="btn btn--ghost btn--large">
@@ -134,7 +137,7 @@ export function Home() {
             </li>
             <li>
               <Check size={15} strokeWidth={3} aria-hidden="true" />
-              Stays on your device
+              No files uploaded
             </li>
           </ul>
         </div>
@@ -149,7 +152,7 @@ export function Home() {
             <p className="eyebrow">The deck</p>
             <h2 id="deck-title">Pick a tiny tool</h2>
           </div>
-          <p className="section-note">Six tools, ready now. Each one does one job well.</p>
+          <p className="section-note">Nine tools, ready now. Each one does one job well.</p>
         </div>
 
         <div className="deck-grid">
@@ -176,7 +179,7 @@ export function Home() {
             </Link>
           ))}
 
-          <aside className="workshop-card span-7" aria-label="Tools in the workshop">
+          <aside className="workshop-card" aria-label="Tools in the workshop">
             <div className="workshop-top">
               <span className="workshop-tag">In the workshop</span>
               <Sparkles size={20} aria-hidden="true" />
@@ -200,7 +203,7 @@ export function Home() {
       </section>
 
       <footer className="home-footer">
-        <span>Tibbet v1.0.0 · Little tools that feel good.</span>
+        <span>Tibbet v1.1.0 · Little tools that feel good.</span>
         <nav aria-label="About Tibbet">
           <Link to="/privacy">Privacy</Link>
           <Link to="/support">Support</Link>

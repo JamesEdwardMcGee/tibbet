@@ -1,6 +1,6 @@
 # Tibbet
 
-**Little tools that feel good.** Six small, satisfying tools in one tidy app for everyday computer chores. Private by default, works offline, no account.
+**Little tools that feel good.** Nine small, satisfying tools in one tidy app for everyday computer chores. Works offline, no account, and your files and notes stay on your device.
 
 - **Live PWA (preview):** https://tibbet-1wdlzq-preview.freebuff.site
 - **Repository:** https://github.com/JamesEdwardMcGee/tibbet
@@ -12,19 +12,22 @@
 
 | Tool | What it does | Nice details |
 | --- | --- | --- |
+| **Dictate** | Turns speech into text with your browser's speech recognition. | Voice commands with an “insert” prefix (“insert comma”, “insert period”, “insert new line”, and more), live interim words, 10 languages, voice-command switch, copy, save to Snippets, draft auto-save, clear with Undo, and plain-language microphone and network errors. |
+| **Island** | A mini timer and pinned note that float above your other windows. | Opens an always-on-top window with Document Picture-in-Picture (Edge, Chrome, and other supporting desktop browsers). The compact bar shows the clock, play/pause, and a note preview. It expands to presets (3, 5, 10, 25 minutes), +1 minute, reset, and a note field. A soft chime plays when time is up. Falls back to a small popup window when always-on-top is not available, and shows a hint if the browser blocks it. |
+| **Macro Deck** | Runs a one-click routine: open links, draft an email, and copy text. | Three starter macros, a step editor (open link, draft email, copy text) with reorder and remove, helpful validation, copies text before opening tabs, shows blocked tabs as selectable links, `Ctrl+Enter` to run, delete with Undo, auto-save. |
 | **Clean Paste** | Tidies messy text copied from PDFs, emails, and the web. | Six optional fixes: curly quotes, em/en dashes, hidden characters, spacing, list markers, empty lines. Live diff stats, one-click copy, `Ctrl+Enter` shortcut. |
-| **Desk Dial** | A timer you set by turning a big, tactile knob. | Drag or use arrow keys; presets for 3, 5, 25, and 45 minutes; soft Web Audio chime; optional desktop alert; +1 minute; countdown in the tab title. |
 | **Privacy Blur** | Hides private parts of a screenshot before you share it. | Mosaic and blackout brushes in three sizes, undo, clear, copy, save PNG. Pixels are replaced, not just covered. Accepts drop, paste, or file picker. |
 | **Drop Chute** | Makes photos much smaller. | Up to 12 images at once; WebP, JPEG, or PNG; max width and quality controls; before/after sizes and savings; save one or all. |
-| **Read To Me** | Reads text aloud and follows along. | Browser/OS voices, speed control, pause/resume/stop, automatic retry with the default voice if a chosen voice fails. |
 | **Snippets** | Keeps text you type again and again one click away. | Starter snippets, search, auto-save on device, copy, delete with Undo. |
+| **Desk Dial** | A timer you set by turning a big, tactile knob. | Drag or use arrow keys; presets for 3, 5, 25, and 45 minutes; soft Web Audio chime; optional desktop alert; +1 minute; countdown in the tab title. |
+| **Read To Me** | Reads text aloud and follows along. | Browser/OS voices, speed control, pause/resume/stop, automatic retry with the default voice if a chosen voice fails. |
 
-Four more ideas (Type Tones, Focus Spotlight, Local Dictation, Recap) are shown as non-clickable "Soon" cards on the home screen.
+Four more ideas (Grab Text, Clip Stash, Color Pick, Local Whisper) are shown as non-clickable "Soon" cards on the home screen.
 
 ## Why it feels different
 
-- **Local first.** Text, images, and snippets are processed on the device. There is no Tibbet backend, no account, no analytics, no ads.
-- **Installable PWA.** Valid web manifest, maskable icons, shortcuts, screenshots, and a service worker for offline use.
+- **Local first.** Text, images, snippets, macros, the Island timer and note, and dictation drafts are handled in the browser on the device. There is no Tibbet backend, no account, no analytics, and no ads. Dictate uses the browser's speech recognition: Edge and Chrome usually send audio to the browser maker's speech service, while Firefox 160 and later do speech recognition on the device.
+- **Installable PWA.** Valid web manifest, maskable icons, shortcuts, 10 screenshots, and a service worker for offline use.
 - **One calm design system.** Warm paper background, serif display type, bold card colours, clear focus styles, reduced-motion support, and responsive layouts from 390 px to 1920 px.
 - **Small, honest tools.** Each card does one job and gets out of the way.
 
@@ -37,22 +40,22 @@ npm install
 npm run dev        # http://localhost:3000
 npm run build      # type-check and build to dist/
 npm run preview    # serve dist/ on http://localhost:4173
-npm test           # 17 unit tests (clean.ts, speech.ts)
+npm test           # 40 unit tests (clean, speech, dictate, macros, island)
 npm run typecheck
 npm run assets     # regenerate icons, store logo, share image, manifest JPEGs
 ```
 
 ## Privacy
 
-Tibbet does not collect, store, sell, or share personal data. Clean Paste text is not saved. Snippets, the Clean Paste recipe, and the last Desk Dial length are kept in local storage on the device. Read To Me uses the voices the browser provides; some browser voices use an internet service, so pick a voice marked "on device" for private text.
+Tibbet does not collect, store, sell, or share personal data. Clean Paste text is not saved. Snippets, macros, the Dictate draft, the Island timer and note, the Clean Paste recipe, and tool settings are kept in local storage on the device. Read To Me uses the voices the browser provides; some browser voices use an internet service, so pick a voice marked "on device" for private text. Dictate depends on the browser's speech service: Edge and Chrome usually send audio to their speech service, and Firefox 160+ recognizes speech on the device. Tibbet itself never receives your audio or transcript.
 
 The policy is published in the app at `/privacy` and in [docs/privacy-policy.md](docs/privacy-policy.md). Support is at `/support` and https://github.com/JamesEdwardMcGee/tibbet/issues.
 
 ## PWA and store assets
 
-- `public/manifest.webmanifest` — name, icons, 7 wide screenshots, shortcuts, standalone display.
-- `public/sw.js` — network-first for pages with an offline fallback, cache-first for static assets.
-- `store-assets/screenshots/` — seven 1440×900 PNG screenshots for the Microsoft Store listing.
+- `public/manifest.webmanifest` — name, icons, 10 wide screenshots, 4 shortcuts, standalone display.
+- `public/sw.js` — network-first for pages with an offline fallback, cache-first for static assets (cache `tibbet-v1.1.0`).
+- `store-assets/screenshots/` — ten 1440×900 PNG screenshots for the Microsoft Store listing (home + nine tools).
 - `store-assets/store-logo-300.png` — 300×300 Store logo (generated by `npm run assets`).
 - `public/screenshots/` — JPEG copies for the web manifest (generated from the PNGs by `npm run assets`).
 - [docs/store-listing.md](docs/store-listing.md) — ready-to-paste listing copy, URLs, and field values.
@@ -60,7 +63,7 @@ The policy is published in the app at `/privacy` and in [docs/privacy-policy.md]
 
 ## Hosting
 
-The site is a static Cloudflare Worker. `deploy.json` points at `site/worker.js`, which serves `dist/` through `env.ASSETS.fetch(request)` with `spa: true` so client-side routes such as `/tools/clean-paste` work on direct load.
+The site is a static Cloudflare Worker. `deploy.json` points at `site/worker.js`, which serves `dist/` through `env.ASSETS.fetch(request)` with `spa: true` so client-side routes such as `/tools/dictate` work on direct load.
 
 - Preview (live): https://tibbet-1wdlzq-preview.freebuff.site
 - Production URL (after publishing production): https://tibbet-1wdlzq.freebuff.site
@@ -73,10 +76,10 @@ After any app change: `npm run build`, then deploy the new `dist/` with the same
 src/
   App.tsx, main.tsx, tools.ts, styles.css
   components/     Brand, Toast, ToolHeader, ToolArt
-  lib/            clean, speech, clipboard, storage, audio, format, router
+  lib/            clean, speech, dictate, macros, island, clipboard, storage, audio, format, router
   pages/          Home, Privacy, Support, NotFound
-  styles/         base, home, tools, tools-media
-  tools/          CleanPaste, DeskDial, PrivacyBlur, DropChute, ReadToMe, Snippets
+  styles/         base, home, tools, extra-tools, tools-media
+  tools/          Dictate, Island, Macros, CleanPaste, PrivacyBlur, DropChute, Snippets, DeskDial, ReadToMe
 public/           manifest, service worker, SVG icon sources, robots.txt
 scripts/          generate-assets.mjs (icons, logo, share image, screenshot JPEGs)
 site/worker.js    Static asset worker for hosting
@@ -86,9 +89,12 @@ docs/             Listing copy, privacy policy, Store submission runbook
 
 ## Known limits
 
-- Read-aloud voice quality and word highlighting depend on the browser and voice. The fallback and Pause/Resume/Stop controls were verified in headless Chrome; spoken audio and word highlighting could not be heard or seen in that headless browser.
-- There is no sync between devices. Clearing site data or uninstalling the app removes local snippets and settings.
-- The Microsoft Store package has not been generated or submitted yet. That needs a Partner Center account and identity values that only the account owner can create.
+- **True OS-level hotkeys and key macros are not possible in a PWA.** Macro Deck runs routines inside the browser: it copies text and opens links and email drafts. It cannot press keys in other apps. Dictate also has no global hotkey; open Tibbet and press Start listening.
+- **Island always-on-top needs Document Picture-in-Picture.** Edge and Chrome on desktop support it. The real always-on-top window could not be opened in the headless test browser (it crashed that browser), so the PiP integration path was checked with a stand-in window and the small-window fallback was checked for real. Try the always-on-top window in Edge or Chrome on Windows.
+- **Dictate needs a microphone and browser speech support.** It was checked in headless Chrome with a simulated speech engine, not with a real microphone. Edge and Chrome usually send audio to their speech service, so they need an internet connection. Firefox 160+ on desktop recognizes speech on the device.
+- **Read-aloud voice quality and word highlighting depend on the browser and voice.** Spoken audio and word highlighting could not be heard or seen in the headless test browser.
+- **No sync between devices.** Clearing site data or uninstalling the app removes local snippets, macros, drafts, notes, and settings.
+- **The Microsoft Store package has not been generated or submitted yet.** That needs a Partner Center account and identity values that only the account owner can create.
 
 ## License
 

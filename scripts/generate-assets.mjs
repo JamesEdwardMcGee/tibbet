@@ -48,11 +48,11 @@ const og = `
   </g>
   <text x="64" y="300" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="148" fill="#1D1B16" letter-spacing="-5">tibbet.</text>
   <text x="68" y="380" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="62" fill="#1D1B16">Little tools. Good days.</text>
-  <text x="70" y="448" font-family="Arial, Helvetica, sans-serif" font-size="26" fill="#5E5A50">Six small, satisfying tools for everyday computer chores.</text>
-  <text x="70" y="490" font-family="Arial, Helvetica, sans-serif" font-size="26" fill="#5E5A50">Works offline. No account. Nothing leaves your device.</text>
+  <text x="70" y="448" font-family="Arial, Helvetica, sans-serif" font-size="26" fill="#5E5A50">Nine small, satisfying tools for everyday computer chores.</text>
+  <text x="70" y="490" font-family="Arial, Helvetica, sans-serif" font-size="26" fill="#5E5A50">Works offline. No account. Files and notes stay on your device.</text>
   <g transform="translate(70 548)">
     <rect width="372" height="52" rx="26" fill="#1D1B16"/>
-    <text x="186" y="34" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="20" letter-spacing="1.5" fill="#FBF7EE">SIX LITTLE TOOLS · ONE DECK</text>
+    <text x="186" y="34" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="20" letter-spacing="1.5" fill="#FBF7EE">NINE LITTLE TOOLS · ONE DECK</text>
   </g>
 </svg>`;
 await writeFile(pub('og-image.png'), await sharp(Buffer.from(og)).png().toBuffer());

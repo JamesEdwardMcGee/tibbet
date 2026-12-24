@@ -213,7 +213,101 @@ export function SnippetArt() {
   );
 }
 
+export function DictateArt() {
+  return (
+    <svg viewBox="0 0 360 180" className="art-svg" aria-hidden="true" focusable="false">
+      <g transform="rotate(-2 160 92)">
+        <rect x="46" y="26" width="212" height="128" rx="20" fill="#FFFDF8" stroke="#1D1B16" strokeWidth="3" />
+        <rect x="68" y="50" width="128" height="10" rx="5" fill="#1D1B16" />
+        <rect x="68" y="72" width="160" height="10" rx="5" fill="#1D1B16" opacity=".78" />
+        <rect x="68" y="94" width="98" height="10" rx="5" fill="#1D1B16" opacity=".45" />
+        <rect x="68" y="116" width="62" height="10" rx="5" fill="#EF5B2A" />
+        <path d="M140 121 h14" stroke="#1D1B16" strokeWidth="3" strokeLinecap="round" opacity=".4" />
+      </g>
+      <g>
+        <circle cx="274" cy="88" r="44" fill="#1D1B16" stroke="#FBF7EE" strokeWidth="3" />
+        <rect x="265" y="60" width="18" height="34" rx="9" fill="#FBF7EE" />
+        <path d="M256 88 a18 18 0 0 0 36 0" fill="none" stroke="#FBF7EE" strokeWidth="3.5" strokeLinecap="round" />
+        <path d="M274 106 v10" stroke="#FBF7EE" strokeWidth="3.5" strokeLinecap="round" />
+        <path d="M264 116 h20" stroke="#FBF7EE" strokeWidth="3.5" strokeLinecap="round" />
+      </g>
+      <g transform="translate(294 26) rotate(8)">
+        <rect width="46" height="28" rx="14" fill="#F2C84B" stroke="#1D1B16" strokeWidth="2.5" />
+        <text x="23" y="20" textAnchor="middle" fontFamily="Georgia, 'Times New Roman', serif" fontSize="19" fontWeight="700" fill="#1D1B16">
+          ,
+        </text>
+      </g>
+      <path d="M34 112 l4 8 l8 4 l-8 4 l-4 8 l-4 -8 l-8 -4 l8 -4z" fill="#FBF7EE" stroke="#1D1B16" strokeWidth="2.4" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function IslandArt() {
+  return (
+    <svg viewBox="0 0 360 180" className="art-svg" aria-hidden="true" focusable="false">
+      <g transform="rotate(-3 170 102)">
+        <rect x="52" y="52" width="230" height="112" rx="18" fill="#FBF7EE" stroke="#1D1B16" strokeWidth="3" />
+        <rect x="72" y="76" width="90" height="9" rx="4.5" fill="#1D1B16" opacity=".42" />
+        <rect x="72" y="96" width="150" height="9" rx="4.5" fill="#1D1B16" opacity=".26" />
+        <rect x="72" y="116" width="118" height="9" rx="4.5" fill="#1D1B16" opacity=".26" />
+        <rect x="72" y="136" width="168" height="9" rx="4.5" fill="#1D1B16" opacity=".18" />
+      </g>
+      <g transform="rotate(4 258 74)">
+        <rect x="204" y="40" width="116" height="62" rx="16" fill="#F4D3C3" stroke="#1D1B16" strokeWidth="3" />
+        <rect x="220" y="57" width="58" height="8" rx="4" fill="#1D1B16" opacity=".55" />
+        <rect x="220" y="74" width="80" height="8" rx="4" fill="#1D1B16" opacity=".35" />
+      </g>
+      <g>
+        <rect x="38" y="26" width="252" height="54" rx="27" fill="#11100D" stroke="#FBF7EE" strokeWidth="3" />
+        <circle cx="68" cy="53" r="6" fill="#EF5B2A" />
+        <text x="82" y="62" fontFamily="'Manrope Variable', Arial, sans-serif" fontSize="25" fontWeight="800" letterSpacing="-0.8" fill="#FBF7EE">
+          05:00
+        </text>
+        <circle cx="177" cy="53" r="15" fill="#FBF7EE" />
+        <path d="M173 46 l10 7 l-10 7 z" fill="#11100D" />
+        <rect x="200" y="44" width="78" height="18" rx="9" fill="rgba(251,247,238,0.14)" stroke="#FBF7EE" strokeOpacity=".35" strokeWidth="1.5" />
+        <circle cx="212" cy="53" r="3.5" fill="#F2C84B" />
+        <rect x="221" y="50" width="44" height="6" rx="3" fill="#FBF7EE" opacity=".8" />
+      </g>
+      <path d="M322 122 l4 8 l8 4 l-8 4 l-4 8 l-4 -8 l-8 -4 l8 -4z" fill="#FBF7EE" stroke="#1D1B16" strokeWidth="2.4" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function MacroArt() {
+  return (
+    <svg viewBox="0 0 360 180" className="art-svg" aria-hidden="true" focusable="false">
+      <g transform="rotate(-4 104 90)">
+        <rect x="34" y="40" width="130" height="44" rx="14" fill="#FFFDF8" stroke="#1D1B16" strokeWidth="3" />
+        <circle cx="58" cy="62" r="11" fill="#9CC1DE" stroke="#1D1B16" strokeWidth="2.5" />
+        <rect x="78" y="54" width="64" height="7" rx="3.5" fill="#1D1B16" />
+        <rect x="78" y="67" width="42" height="6" rx="3" fill="#1D1B16" opacity=".4" />
+      </g>
+      <g transform="rotate(2 186 94)">
+        <rect x="114" y="68" width="134" height="44" rx="14" fill="#FFFDF8" stroke="#1D1B16" strokeWidth="3" />
+        <circle cx="138" cy="90" r="11" fill="#F2C84B" stroke="#1D1B16" strokeWidth="2.5" />
+        <rect x="158" y="82" width="72" height="7" rx="3.5" fill="#1D1B16" />
+        <rect x="158" y="95" width="46" height="6" rx="3" fill="#1D1B16" opacity=".4" />
+      </g>
+      <g transform="rotate(-2 210 118)">
+        <rect x="184" y="96" width="134" height="44" rx="14" fill="#FFFDF8" stroke="#1D1B16" strokeWidth="3" />
+        <circle cx="208" cy="118" r="11" fill="#CFE3D6" stroke="#1D1B16" strokeWidth="2.5" />
+        <rect x="228" y="110" width="68" height="7" rx="3.5" fill="#1D1B16" />
+        <rect x="228" y="123" width="40" height="6" rx="3" fill="#1D1B16" opacity=".4" />
+      </g>
+      <g>
+        <circle cx="300" cy="48" r="26" fill="#EF5B2A" stroke="#1D1B16" strokeWidth="3" />
+        <path d="M292 35 l18 13 l-18 13 z" fill="#FBF7EE" stroke="#1D1B16" strokeWidth="2.5" strokeLinejoin="round" />
+      </g>
+      <path d="M40 116 l4 8 l8 4 l-8 4 l-4 8 l-4 -8 l-8 -4 l8 -4z" fill="#FBF7EE" stroke="#1D1B16" strokeWidth="2.4" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export const TOOL_ART: Record<ToolId, ReactNode> = {
+  dictate: <DictateArt />,
+  island: <IslandArt />,
+  macros: <MacroArt />,
   'clean-paste': <CleanArt />,
   'desk-dial': <DialArt />,
   'privacy-blur': <BlurArt />,

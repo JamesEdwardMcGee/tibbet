@@ -573,42 +573,44 @@
   opacity: 0.86;
 }
 
-.tool-card--clean-paste,
-.tool-card--desk-dial {
+.tool-card--dictate,
+.tool-card--island,
+.tool-card--macros,
+.tool-card--clean-paste {
   min-height: 374px;
 }
 
+.tool-card--macros .tool-art,
 .tool-card--clean-paste .tool-art {
   padding-right: 10px;
 }
 
 .tool-card--privacy-blur,
-.tool-card--read-to-me,
-.tool-card--drop-chute {
+.tool-card--drop-chute,
+.tool-card--snippets {
   min-height: 336px;
 }
 
 .tool-card--privacy-blur .tool-art,
-.tool-card--read-to-me .tool-art,
-.tool-card--drop-chute .tool-art {
-  min-height: 138px;
-}
-
-.tool-card--snippets {
-  min-height: 292px;
-}
-
+.tool-card--drop-chute .tool-art,
 .tool-card--snippets .tool-art {
-  min-height: 118px;
+  min-height: 132px;
 }
 
+.tool-card--privacy-blur .art-svg,
+.tool-card--drop-chute .art-svg,
 .tool-card--snippets .art-svg {
-  max-height: 148px;
+  max-height: 146px;
 }
 
 .tool-card--snippets .tool-card-copy h3,
 .workshop-card h3 {
   font-size: 28px;
+}
+
+.tool-card--desk-dial,
+.tool-card--read-to-me {
+  min-height: 344px;
 }
 
 .tool-card--read-to-me .tool-card-copy p {
@@ -620,6 +622,7 @@
 .workshop-card {
   position: relative;
   display: flex;
+  grid-column: 1 / -1;
   flex-direction: column;
   min-height: 292px;
   padding: 24px 26px;
@@ -682,7 +685,7 @@
 
 .soon-list {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px 10px;
   margin: 0;
   padding: 0;
@@ -734,12 +737,9 @@
 }
 
 .soon-copy small {
-  overflow: hidden;
-  color: rgba(251, 247, 238, 0.58);
+  color: rgba(251, 247, 238, 0.6);
   font-size: 11.5px;
-  line-height: 1.3;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.35;
 }
 
 .soon-pill {
@@ -819,14 +819,12 @@
     grid-column: 1 / -1;
   }
 
-  .tool-card,
-  .tool-card--clean-paste,
-  .tool-card--desk-dial {
+  .deck-grid .tool-card {
     min-height: 348px;
   }
 
-  .tool-card--snippets {
-    min-height: 300px;
+  .soon-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .section-note {
@@ -869,24 +867,18 @@
     gap: 16px;
   }
 
-  .tool-card,
-  .tool-card--clean-paste,
-  .tool-card--desk-dial,
-  .tool-card--privacy-blur,
-  .tool-card--read-to-me,
-  .tool-card--drop-chute,
-  .tool-card--snippets {
+  .deck-grid .tool-card {
     min-height: 0;
     padding: 20px 20px 22px;
   }
 
-  .tool-art,
-  .tool-card--snippets .tool-art {
+  .deck-grid .tool-art,
+  .deck-grid .tool-card--snippets .tool-art {
     min-height: 150px;
     padding: 12px 0 8px;
   }
 
-  .tool-card--snippets .art-svg {
+  .deck-grid .art-svg {
     max-height: 164px;
   }
 
