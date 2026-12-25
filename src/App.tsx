@@ -117,15 +117,8 @@ function Shell() {
 
   useEffect(() => {
     if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
-    const register = () => {
-      navigator.serviceWorker.register('/sw.js').catch(() => undefined);
-    };
-    if (document.readyState === 'complete') {
-      register();
-      return;
-    }
-    window.addEventListener('load', register);
-    return () => window.removeEventListener('load', register);
+    // Register right away so the offline cache is ready before the first tool use.
+    navigator.serviceWorker.register('/sw.js').catch(() => undefined);
   }, []);
 
   const handleInstall = async () => {

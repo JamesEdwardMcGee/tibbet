@@ -53,7 +53,7 @@ Use the final production URL for PWABuilder and the listing if you have publishe
 >
 > **Drop Chute** — Drop up to 12 images and get much smaller copies in WebP, JPEG, or PNG. Set a maximum width and quality, see before-and-after sizes for every image, then save one or all. Photos often shrink by 90% or more.
 >
-> **Grab Text** — Drop, paste, or choose a screenshot and get its words. The English text reader is built into Tibbet and runs on your device, so the screenshot never leaves it. Fix any word in the box, then copy the text you edited. If the reader cannot read an image, it says so and you can try again. The first read needs a connection to load the reader; after that, Grab Text works offline.
+> **Grab Text** — Drop, paste, or choose a screenshot and get its words. The English text reader is built into Tibbet and runs on your device, so the screenshot never leaves it. Fix any word in the box, then copy the text you edited. If the reader finds no words, it says so and you can choose another image. The first read needs a connection to load the reader; after that, Grab Text works offline.
 >
 > **Read To Me** — Paste an article or note and listen. Choose a voice and speed, and pause, resume, or stop at any time. Uses your browser's built-in speech voices; voices marked "on device" work offline.
 >

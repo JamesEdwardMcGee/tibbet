@@ -23,103 +23,12 @@ import {
   describeOcrProgress,
   looksLikeImageFile,
   normalizeOcrText,
-  ocrScale,
 } from '../lib/grabtext';
+import { makeDemoNoteBlob, prepareImage } from '../lib/grabtext-image';
 import { readImageText, terminateOcrWorker } from '../lib/ocr';
 
-type Phase = 'idle' | 'preparing' | 'loading' | 'reading' | 'done' | 'empty' | 'error';
+type Phase = 'idle' | 'loading' | 'reading' | 'done' | 'empty' | 'error';
 type ImageInfo = { name: string; width: number; height: number; previewUrl: string };
-type PreparedImage = { canvas: HTMLCanvasElement; naturalWidth: number; naturalHeight: number };
-
-/** Readable demo note, drawn in the browser so the sample needs no network file. */
-async function makeDemoNoteBlob(): Promise<Blob | null> {
-  const canvas = document.createElement('canvas');
-  canvas.width = 1200;
-  canvas.height = 760;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return null;
-
-  // Straight edges only: the text reader is less likely to mistake a clean page for glyphs.
-  ctx.fillStyle = '#FFFDF8';
-  ctx.fillRect(0, 0, 1200, 760);
-  ctx.fillStyle = '#E3EBF1';
-  ctx.fillRect(0, 0, 1200, 24);
-  ctx.fillRect(0, 736, 1200, 24);
-
-  // A plain sans-serif title reads cleanly. Decorative side bars can look like extra letters to the reader.
-  ctx.fillStyle = '#1D1B16';
-  ctx.font = '700 58px Arial, sans-serif';
-  ctx.fillText('Offsite notes', 96, 158);
-  ctx.fillStyle = '#5E5A51';
-  ctx.font = '500 30px Arial, sans-serif';
-  ctx.fillText('Thursday 14 May  ·  Harbour Room', 96, 210);
-
-  ctx.strokeStyle = 'rgba(29,27,22,0.2)';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(96, 246);
-  ctx.lineTo(1104, 246);
-  ctx.stroke();
-
-  ctx.fillStyle = '#1D1B16';
-  ctx.font = '700 33px Arial, sans-serif';
-  ctx.fillText('09:30', 96, 320);
-  ctx.fillText('11:00', 96, 384);
-  ctx.fillText('13:00', 96, 448);
-  ctx.font = '500 33px Arial, sans-serif';
-  ctx.fillText('Welcome and plan for the day', 240, 320);
-  ctx.fillText('Demo: new customer dashboard', 240, 384);
-  ctx.fillText('Lunch by the harbour', 240, 448);
-
-  ctx.fillStyle = '#F3EEE4';
-  ctx.fillRect(96, 484, 1008, 172);
-  ctx.fillStyle = '#1D1B16';
-  ctx.font = '700 32px Arial, sans-serif';
-  ctx.fillText('Bring: laptop, charger, and one idea', 128, 540);
-  ctx.fillStyle = '#45423B';
-  ctx.font = '500 29px Arial, sans-serif';
-  ctx.fillText('Wi-Fi: HarbourGuest', 128, 590);
-  ctx.fillText('Password: sunrise-2026', 128, 632);
-
-  ctx.fillStyle = '#817B70';
-  ctx.font = '500 18px Arial, sans-serif';
-  ctx.fillText('Demo screenshot  ·  All details are fake.', 96, 698);
-
-  return new Promise<Blob | null>((resolve) => canvas.toBlob((blob) => resolve(blob), 'image/png'));
-}
-
-async function prepareImage(blob: Blob): Promise<PreparedImage> {
-  const url = URL.createObjectURL(blob);
-  try {
-    const image = new Image();
-    await new Promise<void>((resolve, reject) => {
-      image.onload = () => resolve();
-      image.onerror = () => reject(new Error('decode'));
-      image.src = url;
-    });
-    const naturalWidth = image.naturalWidth || image.width;
-    const naturalHeight = image.naturalHeight || image.height;
-    if (!naturalWidth || !naturalHeight) throw new Error('empty');
-
-    const scale = ocrScale(naturalWidth, naturalHeight);
-    const width = Math.max(1, Math.round(naturalWidth * scale));
-    const height = Math.max(1, Math.round(naturalHeight * scale));
-    const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('context');
-    // A white base keeps dark text readable in screenshots that have transparent areas.
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(0, 0, width, height);
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(image, 0, 0, width, height);
-    return { canvas, naturalWidth, naturalHeight };
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
 
 export function GrabText() {
   const tool = TOOL_BY_ID.get('grab-text')!;
@@ -134,8 +43,10 @@ export function GrabText() {
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [dragOver, setDragOver] = useState(false);
+  const [announcement, setAnnouncement] = useState('');
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const previewUrlRef = useRef<string | null>(null);
   const runRef = useRef(0);
@@ -151,12 +62,21 @@ export function GrabText() {
     [],
   );
 
+  // On a desktop-style pointer, put the cursor in the words so the next keystroke can fix them.
+  useEffect(() => {
+    if (phase !== 'done') return;
+    if (window.matchMedia?.('(hover: hover) and (pointer: fine)').matches) {
+      textareaRef.current?.focus({ preventScroll: true });
+    }
+  }, [phase]);
+
   const runRecognition = useCallback(async (canvas: HTMLCanvasElement, token: number) => {
     setPhase('loading');
     setProgress(0.04);
     setStageLabel('Getting the text reader ready…');
     setError(null);
     setConfidence(null);
+    setAnnouncement('');
     try {
       const result = await readImageText(canvas, (info) => {
         if (runRef.current !== token) return;
@@ -169,9 +89,12 @@ export function GrabText() {
       const cleaned = normalizeOcrText(result.text);
       setText(cleaned);
       setConfidence(result.confidence);
-      setProgress(1);
       setPhase(cleaned ? 'done' : 'empty');
-      setStageLabel(cleaned ? 'Finished reading.' : 'No words found.');
+      if (cleaned) {
+        const words = countOcrWords(cleaned);
+        const label = describeConfidence(result.confidence).label;
+        setAnnouncement(`${words} ${pluralize(words, 'word', 'words')} ready. ${label}. You can edit the words now.`);
+      }
     } catch (err) {
       if (runRef.current !== token) return;
       setText('');
@@ -184,7 +107,7 @@ export function GrabText() {
   const loadBlob = useCallback(
     async (blob: Blob, name: string) => {
       // Decode first, so a bad file leaves the current image and words untouched.
-      let prepared: PreparedImage;
+      let prepared;
       try {
         prepared = await prepareImage(blob);
       } catch {
@@ -262,6 +185,7 @@ export function GrabText() {
     setStageLabel('');
     setPhase('idle');
     setCopied(false);
+    setAnnouncement('');
   };
 
   const retry = () => {
@@ -312,14 +236,17 @@ export function GrabText() {
     if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragOver(false);
   };
 
-  const busy = phase === 'preparing' || phase === 'loading' || phase === 'reading';
+  const busy = phase === 'loading' || phase === 'reading';
   const words = countOcrWords(text);
   const hasText = text.trim().length > 0;
-  const confidenceInfo = confidence !== null ? describeConfidence(confidence) : null;
+  const confidenceInfo = phase === 'done' && confidence !== null ? describeConfidence(confidence) : null;
 
   return (
     <div className="tool-page grab-page">
       <ToolHeader tool={tool} />
+      <p className="sr-only" role="status" aria-live="polite">
+        {announcement}
+      </p>
 
       <section
         className={`paper-card blur-stage grab-stage ${imageInfo ? 'has-image' : 'is-empty'} ${dragOver ? 'is-dragover' : ''}`}
@@ -347,7 +274,7 @@ export function GrabText() {
               <ImageIcon size={34} strokeWidth={1.8} />
             </span>
             <h2>Drop a screenshot here</h2>
-            <p>PNG, JPEG, or WebP. Tibbet reads the words on this device so you can edit them and copy them.</p>
+            <p>PNG, JPEG, WebP, and more. Tibbet reads the words on this device so you can edit them and copy them.</p>
             <div className="blur-empty-actions">
               <button type="button" className="btn btn--dark" onClick={openPicker}>
                 <Upload size={17} aria-hidden="true" />
@@ -414,7 +341,7 @@ export function GrabText() {
               <div className="grab-result">
                 <div className="grab-result-head">
                   <h2>Words from the image</h2>
-                  {phase === 'done' && confidenceInfo && (
+                  {confidenceInfo && (
                     <span className={`grab-confidence ${confidenceInfo.low ? 'is-low' : ''}`}>{confidenceInfo.label}</span>
                   )}
                 </div>
@@ -424,7 +351,7 @@ export function GrabText() {
                     <span className="grab-progress-art" aria-hidden="true">
                       <ScanText size={28} />
                     </span>
-                    <p className="grab-progress-label">{stageLabel || 'Reading the words…'}</p>
+                    <p className="grab-progress-label">{stageLabel}</p>
                     <div
                       className="grab-progress-track"
                       role="progressbar"
@@ -467,6 +394,7 @@ export function GrabText() {
                 ) : (
                   <>
                     <textarea
+                      ref={textareaRef}
                       className="grab-text"
                       value={text}
                       onChange={(event) => {

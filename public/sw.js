@@ -1,8 +1,15 @@
 /* Tibbet service worker: offline-ready, network-first for pages, cache-first for assets. */
 const CACHE = 'tibbet-v1.2.0';
+// Replaced at build time with the hashed app-shell files to keep for offline use.
+const PRECACHE = [];
 
-self.addEventListener('install', () => {
-  self.skipWaiting();
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches
+      .open(CACHE)
+      .then((cache) => cache.addAll(PRECACHE))
+      .then(() => self.skipWaiting()),
+  );
 });
 
 self.addEventListener('activate', (event) => {
