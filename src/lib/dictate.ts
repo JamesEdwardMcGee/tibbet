@@ -24,21 +24,50 @@ export const DICTATE_COMMANDS: { say: string; does: string; label: string }[] = 
   { say: 'insert new paragraph', does: 'Blank line', label: 'Blank line' },
 ];
 
-const COMMAND_VALUES: Record<string, string> = {
-  'new paragraph': '\n\n',
-  'new line': '\n',
-  'full stop': '.',
-  period: '.',
-  comma: ',',
-  'question mark': '?',
-  'exclamation mark': '!',
-  'exclamation point': '!',
-  colon: ':',
-  semicolon: ';',
+// Commands become private-use tokens first, so engine-added punctuation next to a
+// command can be tidied without guessing which marks the speaker asked for.
+const COMMAND_TOKENS: Record<string, string> = {
+  'new paragraph': '\uE000',
+  'new line': '\uE001',
+  'full stop': '\uE002',
+  period: '\uE002',
+  comma: '\uE003',
+  'question mark': '\uE004',
+  'exclamation mark': '\uE005',
+  'exclamation point': '\uE005',
+  colon: '\uE006',
+  semicolon: '\uE007',
+};
+
+const COMMAND_OUTPUT: Record<string, string> = {
+  '\uE000': '\n\n',
+  '\uE001': '\n',
+  '\uE002': '.',
+  '\uE003': ',',
+  '\uE004': '?',
+  '\uE005': '!',
+  '\uE006': ':',
+  '\uE007': ';',
 };
 
 const COMMAND_PATTERN =
   /\binsert (?:a )?(new paragraph|new line|full stop|period|comma|question mark|exclamation mark|exclamation point|colon|semicolon)\b/gi;
+
+const KEPT_MARK = '[\uE002\uE004\uE005\uE006\uE007]';
+const COMMA_MARK = '\uE003';
+const BREAK_MARK = '[\uE000\uE001]';
+
+/** Tidy punctuation that speech engines add around spoken commands. */
+function tidyCommandTokens(text: string): string {
+  return text
+    .replace(new RegExp(`[.,!?;:]+[ \\t]*(${KEPT_MARK})`, 'g'), '$1')
+    .replace(new RegExp(`(${KEPT_MARK})[ \\t]*[.,!?;:]+`, 'g'), '$1')
+    .replace(new RegExp(`${COMMA_MARK}[ \\t]*[.,]+`, 'g'), COMMA_MARK)
+    .replace(new RegExp(`[.,]+[ \\t]*${COMMA_MARK}`, 'g'), COMMA_MARK)
+    .replace(new RegExp(`${COMMA_MARK}[ \\t]*([?!;:])`, 'g'), '$1')
+    .replace(new RegExp(`([?!;:])[ \\t]*${COMMA_MARK}`, 'g'), '$1')
+    .replace(new RegExp(`(${BREAK_MARK})[ \\t]*[.,!?;:]+`, 'g'), '$1');
+}
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -58,12 +87,13 @@ export function applyVoiceCommands(raw: string): string {
   let used = false;
   let text = base.replace(COMMAND_PATTERN, (_match, name: string) => {
     used = true;
-    return COMMAND_VALUES[name.toLowerCase()] ?? '';
+    return COMMAND_TOKENS[name.toLowerCase()] ?? '';
   });
 
   if (!used) return base;
 
-  text = text
+  text = tidyCommandTokens(text)
+    .replace(/[\uE000-\uE007]/g, (token) => COMMAND_OUTPUT[token] ?? '')
     .replace(/[ \t]+([.,!?;:])/g, '$1')
     .replace(/,\s*,+/g, ',')
     .replace(/,\s*([.!?;:])/g, '$1')

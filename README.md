@@ -41,7 +41,7 @@ npm install
 npm run dev        # http://localhost:3000
 npm run build      # type-check and build to dist/
 npm run preview    # serve dist/ on http://localhost:4173
-npm test           # 64 unit tests (clean, speech, dictate, groq-voice, macros, island, grabtext)
+npm test           # 69 unit tests (clean, speech, dictate, groq-voice, macros, island, grabtext)
 npm run typecheck
 npm run assets     # regenerate icons, store logo, share image, text-reader files, manifest JPEGs
 ```

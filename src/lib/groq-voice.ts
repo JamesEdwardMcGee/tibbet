@@ -118,17 +118,27 @@ export function describeGroqFailure(error: unknown): string {
   return 'Groq voice typing stopped with an error. Press Start listening to try again.';
 }
 
+const GROQ_KEY_TIMEOUT_MS = 12000;
+const GROQ_TRANSCRIBE_TIMEOUT_MS = 45000;
+
 /** Ask Groq for the model list with the key. It costs nothing and checks the key before a read. */
-export async function checkGroqKey(rawKey: string): Promise<GroqKeyCheck> {
+export async function checkGroqKey(rawKey: string, timeoutMs = GROQ_KEY_TIMEOUT_MS): Promise<GroqKeyCheck> {
   const key = normalizeGroqKey(rawKey);
   if (!key) return 'invalid';
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const response = await fetch(GROQ_MODELS_URL, { headers: { Authorization: `Bearer ${key}` } });
+    const response = await fetch(GROQ_MODELS_URL, {
+      headers: { Authorization: `Bearer ${key}` },
+      signal: controller.signal,
+    });
     if (response.ok) return 'valid';
     if (response.status === 401 || response.status === 403) return 'invalid';
     return 'error';
   } catch {
     return 'unreachable';
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -314,6 +324,7 @@ export async function transcribeGroqChunk(
   wav: Blob,
   languageCode: string,
   signal?: AbortSignal,
+  timeoutMs = GROQ_TRANSCRIBE_TIMEOUT_MS,
 ): Promise<string> {
   const form = new FormData();
   form.append('model', GROQ_MODEL);
@@ -322,26 +333,50 @@ export async function transcribeGroqChunk(
   form.append('temperature', '0');
   form.append('file', wav, 'dictation.wav');
 
-  let response: Response;
-  try {
-    response = await fetch(GROQ_TRANSCRIBE_URL, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${normalizeGroqKey(apiKey)}` },
-      body: form,
-      signal,
-    });
-  } catch (error) {
+  const controller = new AbortController();
+  const forwardAbort = () => controller.abort();
+  if (signal) {
+    if (signal.aborted) controller.abort();
+    else signal.addEventListener('abort', forwardAbort, { once: true });
+  }
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeoutMs);
+
+  const abortFailure = (error: unknown): never => {
+    if (signal?.aborted) throw error;
+    if (timedOut) throw new GroqVoiceError('network', 'timeout');
     if (isAbortError(error)) throw error;
     throw new GroqVoiceError('network', 'fetch failed');
-  }
+  };
 
-  if (!response.ok) throw groqErrorForStatus(response.status);
   try {
-    const data = (await response.json()) as { text?: unknown } | null;
-    return typeof data?.text === 'string' ? data.text : '';
-  } catch (error) {
-    if (isAbortError(error)) throw error;
-    return '';
+    let response: Response;
+    try {
+      response = await fetch(GROQ_TRANSCRIBE_URL, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${normalizeGroqKey(apiKey)}` },
+        body: form,
+        signal: controller.signal,
+      });
+    } catch (error) {
+      return abortFailure(error);
+    }
+
+    if (!response.ok) throw groqErrorForStatus(response.status);
+    try {
+      const data = (await response.json()) as { text?: unknown } | null;
+      return typeof data?.text === 'string' ? data.text : '';
+    } catch (error) {
+      if (timedOut) throw new GroqVoiceError('network', 'timeout');
+      if (signal?.aborted || isAbortError(error)) throw error;
+      return '';
+    }
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener('abort', forwardAbort);
   }
 }
 
@@ -405,6 +440,11 @@ export async function startGroqDictation(options: GroqSessionOptions): Promise<G
   let mute: GainNode;
   try {
     await context.resume().catch(() => undefined);
+    if (context.state === 'suspended') {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      await context.resume().catch(() => undefined);
+    }
+    if (context.state !== 'running') throw new Error('Audio context is not running.');
     source = context.createMediaStreamSource(stream);
     processor = context.createScriptProcessor(4096, 1, 1);
     mute = context.createGain();

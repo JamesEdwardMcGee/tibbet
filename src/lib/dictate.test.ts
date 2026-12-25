@@ -33,6 +33,18 @@ describe('applyVoiceCommands', () => {
     expect(applyVoiceCommands('we are done, insert period,')).toBe('We are done.');
   });
 
+  it('handles sentence punctuation that Groq or another engine adds around commands', () => {
+    expect(applyVoiceCommands('Hello world insert period.')).toBe('Hello world.');
+    expect(applyVoiceCommands('Are you ready insert question mark.')).toBe('Are you ready?');
+    expect(applyVoiceCommands('Nice insert exclamation mark.')).toBe('Nice!');
+    expect(applyVoiceCommands('Hello insert comma.')).toBe('Hello,');
+    expect(applyVoiceCommands('Hello, insert comma.')).toBe('Hello,');
+    expect(applyVoiceCommands('Hello insert comma? Next')).toBe('Hello? Next');
+    expect(applyVoiceCommands('First line insert new line. Second line')).toBe('First line\nSecond line');
+    expect(applyVoiceCommands('First line insert new line, second line')).toBe('First line\nSecond line');
+    expect(applyVoiceCommands('First part insert new paragraph. Second part')).toBe('First part\n\nSecond part');
+  });
+
   it('supports every listed command', () => {
     for (const command of DICTATE_COMMANDS) {
       expect(applyVoiceCommands(`test ${command.say}`).length).toBeGreaterThan('test'.length);

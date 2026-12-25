@@ -1,13 +1,17 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  GROQ_MODELS_URL,
   GROQ_SAMPLE_RATE,
+  GROQ_TRANSCRIBE_URL,
   SpeechSegmenter,
+  checkGroqKey,
   cleanGroqText,
   describeGroqFailure,
   downsampleTo16k,
   groqErrorForStatus,
   groqLanguage,
   normalizeGroqKey,
+  transcribeGroqChunk,
   wavBytes,
 } from './groq-voice';
 
@@ -141,6 +145,97 @@ describe('SpeechSegmenter', () => {
     expect(segmenter.push(quiet(1)[0]).length).toBe(1);
     for (const frame of speech(2)) segmenter.push(frame);
     expect(segmenter.flush()?.length).toBe(2000);
+  });
+});
+
+function hangingFetch() {
+  return vi.fn(
+    (_input: RequestInfo | URL, init?: RequestInit) =>
+      new Promise<Response>((_resolve, reject) => {
+        const signal = init?.signal;
+        if (signal?.aborted) {
+          reject(new DOMException('Aborted', 'AbortError'));
+          return;
+        }
+        signal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')));
+      }),
+  );
+}
+
+describe('Groq key check', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('sends the key to the models endpoint and reads the answer', async () => {
+    const fetchMock = vi.fn(
+      async (_input: RequestInfo | URL, _init?: RequestInit): Promise<Response> => new Response('{"data":[]}', { status: 200 }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(checkGroqKey('  Bearer gsk_test  ')).resolves.toBe('valid');
+    expect(String(fetchMock.mock.calls[0][0])).toBe(GROQ_MODELS_URL);
+    expect((fetchMock.mock.calls[0][1]?.headers as Record<string, string>).Authorization).toBe('Bearer gsk_test');
+    fetchMock.mockResolvedValueOnce(new Response('{}', { status: 401 }));
+    await expect(checkGroqKey('gsk_bad')).resolves.toBe('invalid');
+    fetchMock.mockResolvedValueOnce(new Response('{}', { status: 403 }));
+    await expect(checkGroqKey('gsk_bad')).resolves.toBe('invalid');
+    fetchMock.mockResolvedValueOnce(new Response('{}', { status: 500 }));
+    await expect(checkGroqKey('gsk_bad')).resolves.toBe('error');
+    await expect(checkGroqKey('   ')).resolves.toBe('invalid');
+  });
+
+  it('reports a network failure and gives up on a silent server', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('Failed to fetch'); }));
+    await expect(checkGroqKey('gsk_test')).resolves.toBe('unreachable');
+    vi.stubGlobal('fetch', hangingFetch());
+    await expect(checkGroqKey('gsk_test', 20)).resolves.toBe('unreachable');
+  });
+});
+
+describe('transcribeGroqChunk', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('posts a multipart WAV request with the model, language, and key', async () => {
+    const fetchMock = vi.fn(
+      async (_input: RequestInfo | URL, _init?: RequestInit): Promise<Response> =>
+        new Response('{"text":"  hello there "}', { status: 200 }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const text = await transcribeGroqChunk('  gsk_test  ', new Blob(['RIFF']), 'en-GB');
+    expect(text).toBe('  hello there ');
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(String(url)).toBe(GROQ_TRANSCRIBE_URL);
+    expect(init?.method).toBe('POST');
+    expect((init?.headers as Record<string, string>).Authorization).toBe('Bearer gsk_test');
+    const form = init?.body as FormData;
+    expect(form.get('model')).toBe('whisper-large-v3-turbo');
+    expect(form.get('language')).toBe('en');
+    expect(form.get('response_format')).toBe('json');
+    expect(form.get('temperature')).toBe('0');
+    const file = form.get('file');
+    expect(file).toBeInstanceOf(Blob);
+    expect((file as File).name).toBe('dictation.wav');
+  });
+
+  it('maps HTTP errors, external cancel, and timeouts', async () => {
+    const errorFetch = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit): Promise<Response> => new Response('{}', { status: 429 }));
+    vi.stubGlobal('fetch', errorFetch);
+    await expect(transcribeGroqChunk('gsk_test', new Blob(['x']), 'en-GB')).rejects.toMatchObject({
+      kind: 'rate',
+      status: 429,
+    });
+
+    vi.stubGlobal('fetch', hangingFetch());
+    const aborted = new AbortController();
+    aborted.abort();
+    await expect(transcribeGroqChunk('gsk_test', new Blob(['x']), 'en-GB', aborted.signal, 20)).rejects.toMatchObject({
+      name: 'AbortError',
+    });
+    await expect(transcribeGroqChunk('gsk_test', new Blob(['x']), 'en-GB', undefined, 20)).rejects.toMatchObject({
+      kind: 'network',
+    });
   });
 });
 

@@ -115,6 +115,10 @@ export function Dictate() {
   const groqKeyRef = useRef(groqKey);
   const groqSessionRef = useRef<{ id: number; handle: GroqSessionHandle } | null>(null);
   const groqSeqRef = useRef(0);
+  const startLockRef = useRef(false);
+  const keyInputRef = useRef<HTMLInputElement>(null);
+  const removeKeyRef = useRef<HTMLButtonElement>(null);
+  const panelFocusRef = useRef<'remove' | 'input' | null>(null);
   const transcriptRef = useRef<HTMLTextAreaElement>(null);
   const copiedTimer = useRef<number | null>(null);
 
@@ -135,6 +139,16 @@ export function Dictate() {
   useEffect(() => {
     groqKeyRef.current = groqKey;
   }, [groqKey]);
+
+  // The key panel swaps between a form and a saved state. Keep keyboard focus inside it.
+  useEffect(() => {
+    if (keyChecking || !keyPanelOpen) return;
+    const target = panelFocusRef.current;
+    if (!target) return;
+    panelFocusRef.current = null;
+    if (target === 'remove') removeKeyRef.current?.focus();
+    else keyInputRef.current?.focus();
+  }, [keyChecking, groqMode, keyPanelOpen]);
 
   useEffect(() => {
     if (status !== 'listening') return;
@@ -276,13 +290,15 @@ export function Dictate() {
   }, []);
 
   const startGroqListening = useCallback(async () => {
+    // A quick second click can arrive before React disables the button.
+    if (startLockRef.current) return;
     const key = groqKeyRef.current;
     if (!key) {
       setKeyPanelOpen(true);
       return;
     }
+    startLockRef.current = true;
 
-    // Drop any session that is still sending its last piece; its callbacks have an old id.
     const id = groqSeqRef.current + 1;
     groqSeqRef.current = id;
     const previous = groqSessionRef.current;
@@ -323,7 +339,10 @@ export function Dictate() {
     } catch (failure) {
       if (groqSeqRef.current === id) setError(describeGroqFailure(failure));
     } finally {
-      if (groqSeqRef.current === id) setStarting(false);
+      if (groqSeqRef.current === id) {
+        startLockRef.current = false;
+        setStarting(false);
+      }
     }
   }, []);
 
@@ -340,6 +359,7 @@ export function Dictate() {
   const haltVoice = () => {
     stopListening();
     setStatus('idle');
+    startLockRef.current = false;
     setStarting(false);
     groqSeqRef.current += 1;
     const session = groqSessionRef.current;
@@ -355,6 +375,7 @@ export function Dictate() {
       setKeyNotice({ tone: 'bad', text: 'Paste your Groq key first.' });
       return;
     }
+    panelFocusRef.current = null;
     setKeyChecking(true);
     setKeyNotice(null);
     const result = await checkGroqKey(key);
@@ -368,8 +389,10 @@ export function Dictate() {
       setKeyInput('');
       setKeyVisible(false);
       setKeyNotice({ tone: 'ok', text: 'Key saved. Groq voice is on.' });
+      panelFocusRef.current = 'remove';
       return;
     }
+    panelFocusRef.current = 'input';
     if (result === 'invalid') {
       setKeyNotice({ tone: 'bad', text: 'Groq did not accept that key. Check it, then try again.' });
     } else if (result === 'unreachable') {
@@ -388,10 +411,12 @@ export function Dictate() {
     setKeyInput('');
     setKeyVisible(false);
     setKeyNotice({ tone: 'ok', text: 'Key removed. Dictate uses browser speech again.' });
+    panelFocusRef.current = 'input';
   };
 
   const toggleListening = () => {
-    if (starting) return;
+    // Wait while the final piece from the last session is still on its way to Groq.
+    if (starting || (groqMode && groqPending > 0 && status !== 'listening')) return;
     if (status === 'listening') {
       if (groqMode) stopGroqListening();
       else stopListening();
@@ -454,13 +479,20 @@ export function Dictate() {
 
   const listening = status === 'listening';
   const transcribing = groqMode && groqPending > 0;
+  const finishing = transcribing && !listening;
   const voiceAvailable = groqMode ? groqCapable : supported;
   const words = countWords(text);
   const hasText = text.trim().length > 0;
   const groqHint = groqMode && listening ? (groqPending > 0 ? 'Transcribing…' : 'Listening… speak now.') : '';
   const ghost = interim || groqHint;
   const statusLabel = listening ? 'Listening' : transcribing ? 'Transcribing…' : 'Ready';
-  const micLabel = starting ? 'Starting…' : listening ? 'Stop listening' : 'Start listening';
+  const micLabel = starting
+    ? 'Starting…'
+    : listening
+      ? 'Stop listening'
+      : finishing
+        ? 'Transcribing…'
+        : 'Start listening';
 
   return (
     <div className="tool-page dictate-page">
@@ -549,7 +581,7 @@ export function Dictate() {
                       <ShieldCheck size={16} aria-hidden="true" />
                       Groq voice is on
                     </span>
-                    <button type="button" className="btn btn--ghost btn--small" onClick={handleRemoveKey}>
+                    <button ref={removeKeyRef} type="button" className="btn btn--ghost btn--small" onClick={handleRemoveKey}>
                       Remove key
                     </button>
                   </div>
@@ -589,6 +621,7 @@ export function Dictate() {
                     </label>
                     <div className="dictate-key-field">
                       <input
+                        ref={keyInputRef}
                         id="dictate-groq-key"
                         className="dictate-key-input"
                         type={keyVisible ? 'text' : 'password'}
@@ -695,7 +728,7 @@ export function Dictate() {
               type="button"
               className={`btn btn--large dictate-mic-btn ${listening ? 'is-live' : 'btn--dark'}`}
               onClick={toggleListening}
-              disabled={!voiceAvailable || starting}
+              disabled={!voiceAvailable || starting || finishing}
               aria-pressed={listening}
             >
               {listening ? (
