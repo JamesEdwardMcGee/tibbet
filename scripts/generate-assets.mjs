@@ -1,4 +1,4 @@
-import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
@@ -48,27 +48,56 @@ const og = `
   </g>
   <text x="64" y="300" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="148" fill="#1D1B16" letter-spacing="-5">tibbet.</text>
   <text x="68" y="380" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="62" fill="#1D1B16">Little tools. Good days.</text>
-  <text x="70" y="448" font-family="Arial, Helvetica, sans-serif" font-size="26" fill="#5E5A50">Nine small, satisfying tools for everyday computer chores.</text>
+  <text x="70" y="448" font-family="Arial, Helvetica, sans-serif" font-size="26" fill="#5E5A50">Ten small, satisfying tools for everyday computer chores.</text>
   <text x="70" y="490" font-family="Arial, Helvetica, sans-serif" font-size="26" fill="#5E5A50">Works offline. No account. Files and notes stay on your device.</text>
   <g transform="translate(70 548)">
-    <rect width="372" height="52" rx="26" fill="#1D1B16"/>
-    <text x="186" y="34" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="20" letter-spacing="1.5" fill="#FBF7EE">NINE LITTLE TOOLS · ONE DECK</text>
+    <rect width="390" height="52" rx="26" fill="#1D1B16"/>
+    <text x="195" y="34" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="20" letter-spacing="1.5" fill="#FBF7EE">TEN LITTLE TOOLS · ONE DECK</text>
   </g>
 </svg>`;
 await writeFile(pub('og-image.png'), await sharp(Buffer.from(og)).png().toBuffer());
 
+// Text-reader files for Grab Text, served from our own site so images never go to a third party.
+const ocrFiles = [
+  ['node_modules/tesseract.js/dist/worker.min.js', 'worker.min.js'],
+  ['node_modules/tesseract.js-core/tesseract-core-simd-lstm.wasm.js', 'tesseract-core-simd-lstm.wasm.js'],
+  ['node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz', 'eng.traineddata.gz'],
+  ['node_modules/tesseract.js/LICENSE.md', 'LICENSE-tesseract.js.txt'],
+  ['node_modules/tesseract.js-core/LICENSE', 'LICENSE-tesseract.js-core.txt'],
+];
+await rm(pub('ocr'), { recursive: true, force: true });
+await mkdir(pub('ocr'), { recursive: true });
+for (const [from, to] of ocrFiles) {
+  await copyFile(path.join(root, from), pub('ocr', to));
+}
+await writeFile(
+  pub('ocr', 'THIRD-PARTY.txt'),
+  [
+    'Text reader files bundled with Tibbet (Grab Text):',
+    '- tesseract.js 7.0.0 (Apache-2.0): worker.min.js',
+    '- tesseract.js-core 7.0.0 (Apache-2.0): tesseract-core-simd-lstm.wasm.js',
+    '- @tesseract.js-data/eng 1.0.0 (MIT): eng.traineddata.gz',
+    '',
+    'These files run in your browser. They do not send your images or text anywhere.',
+    '',
+  ].join('\n'),
+);
+
 // JPEG copies of the 1440x900 Store PNGs, referenced by the web manifest.
+let shotCount = 0;
 try {
   const shotDir = store('screenshots');
   const files = (await readdir(shotDir)).filter((file) => file.endsWith('.png')).sort();
+  shotCount = files.length;
+  await rm(pub('screenshots'), { recursive: true, force: true });
   await mkdir(pub('screenshots'), { recursive: true });
   for (const file of files) {
     await sharp(path.join(shotDir, file))
       .jpeg({ quality: 86, mozjpeg: true })
       .toFile(pub('screenshots', file.replace(/\.png$/, '.jpg')));
   }
-  console.log(`Generated icons, store logo, share image, and ${files.length} manifest screenshot JPEGs.`);
 } catch (error) {
   if (error.code !== 'ENOENT') throw error;
-  console.warn('Generated icons, store logo, and share image. No store screenshots found; skipped manifest JPEGs.');
+  console.warn('No store screenshots found; skipped manifest JPEGs.');
 }
+console.log(`Generated icons, store logo, share image, text-reader files, and ${shotCount} manifest screenshot JPEGs.`);

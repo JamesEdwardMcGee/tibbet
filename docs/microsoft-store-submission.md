@@ -47,7 +47,7 @@ Open **Product management** → **Product identity**. Copy these three values in
 2. Select **Start** and wait for the report card to check the site.
 3. Select **Package For Stores** → **Windows** → **Generate Package**.
 4. Paste the three Product Identity values from step 3.
-5. Set the package version to `1.1.0.0` and generate the package.
+5. Set the package version to `1.2.0.0` and generate the package.
 6. Download and unzip the package folder.
 
 Keep these two files for the submission:
@@ -86,7 +86,7 @@ Use [store-listing.md](store-listing.md). Copy these values:
 - **Display name:** `Tibbet — little tools that feel good`
 - **Short description:** from `store-listing.md`.
 - **Description and product features:** from `store-listing.md`.
-- **Screenshots:** upload `store-assets/screenshots/01-tibbet-home.png` through `10-snippets.png` in order (PNG, 1440 × 900). Microsoft Store requires PNG for screenshots; do not use the JPEG copies from `public/screenshots/`. Ten is the Store maximum, so upload all ten.
+- **Screenshots:** upload `store-assets/screenshots/01-tibbet-home.png` through `10-grab-text.png` in order (PNG, 1440 × 900). Microsoft Store requires PNG for screenshots; do not use the JPEG copies from `public/screenshots/`. Ten is the Store maximum, so upload all ten.
 - **Store logo:** `store-assets/store-logo-300.png` (300 × 300 PNG).
 - **Website:** your live PWA URL.
 - **Privacy policy URL:** `<PWA_URL>/privacy`. The policy text is in [privacy-policy.md](privacy-policy.md) and at `/privacy` in the app.
@@ -97,7 +97,7 @@ Use [store-listing.md](store-listing.md). Copy these values:
 
 ### Notes for certification (optional)
 
-> Tibbet is a static PWA. No sign-in, no purchases, no ads, and no Tibbet server. Text, image, snippet, macro, and note tools run in the browser on the device. Read To Me uses the browser's built-in speech voices. Dictate asks for microphone access when the user presses Start listening and uses the browser's speech recognition; Edge and Chrome usually send audio to the browser maker's speech service. Island opens an always-on-top timer and note window with Document Picture-in-Picture where supported, and a small normal window otherwise.
+> Tibbet is a static PWA. No sign-in, no purchases, no ads, and no Tibbet server. Text, image, screenshot text, snippet, macro, and note tools run in the browser on the device. Grab Text uses a text reader bundled with the app, so screenshots are never uploaded. Read To Me uses the browser's built-in speech voices. Dictate asks for microphone access when the user presses Start listening and uses the browser's speech recognition; Edge and Chrome usually send audio to the browser maker's speech service. Island opens an always-on-top timer and note window with Document Picture-in-Picture where supported, and a small normal window otherwise.
 
 ## 6. Review and submit
 
@@ -109,7 +109,7 @@ Use [store-listing.md](store-listing.md). Copy these values:
 ## 7. After it is live
 
 - Store users get site changes on the next app launch. You do not need a new package for normal app updates.
-- A change to `manifest.webmanifest` (name, icons, colours, start URL) needs a new package and a new submission with a higher version (for example `1.1.1.0`).
+- A change to `manifest.webmanifest` (name, icons, colours, start URL) needs a new package and a new submission with a higher version (for example `1.2.1.0`).
 - Keep the production site published. If the preview URL was used in the package, keep preview published too.
 - Re-run `npm run build` and deploy `dist/` after app changes.
 

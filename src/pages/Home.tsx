@@ -10,13 +10,13 @@ const CARD_SPANS: Record<ToolId, 4 | 5 | 7> = {
   'clean-paste': 7,
   'privacy-blur': 4,
   'drop-chute': 4,
+  'grab-text': 4,
   snippets: 4,
-  'desk-dial': 5,
-  'read-to-me': 7,
+  'desk-dial': 4,
+  'read-to-me': 4,
 };
 
 const COMING_SOON = [
-  { title: 'Grab Text', hint: 'Copy words out of any screenshot', tone: 'sky' },
   { title: 'Clip Stash', hint: 'Keep the last things you copied', tone: 'butter' },
   { title: 'Color Pick', hint: 'Pick any color on your screen', tone: 'orange' },
   { title: 'Local Whisper', hint: 'Offline voice typing with a small open model', tone: 'forest' },
@@ -82,7 +82,7 @@ function HeroDeck() {
 
       <div className="hero-badge">
         <span className="hero-badge-dot" />
-        9 tools · one deck
+        10 tools · one deck
       </div>
       <Sparkles className="hero-spark hero-spark--one" size={28} />
       <Sparkles className="hero-spark hero-spark--two" size={19} />
@@ -113,7 +113,7 @@ export function Home() {
             <em>Good days.</em>
           </h1>
           <p className="hero-sub">
-            Nine small, satisfying tools that make everyday computer chores feel good. No sign-up. No clutter.
+            Ten small, satisfying tools that make everyday computer chores feel good. No sign-up. No clutter.
             Files and notes stay on your device.
           </p>
           <div className="hero-actions">
@@ -152,7 +152,7 @@ export function Home() {
             <p className="eyebrow">The deck</p>
             <h2 id="deck-title">Pick a tiny tool</h2>
           </div>
-          <p className="section-note">Nine tools, ready now. Each one does one job well.</p>
+          <p className="section-note">Ten tools ready now. One job each.</p>
         </div>
 
         <div className="deck-grid">
@@ -203,7 +203,7 @@ export function Home() {
       </section>
 
       <footer className="home-footer">
-        <span>Tibbet v1.1.0 · Little tools that feel good.</span>
+        <span>Tibbet v1.2.0 · Little tools that feel good.</span>
         <nav aria-label="About Tibbet">
           <Link to="/privacy">Privacy</Link>
           <Link to="/support">Support</Link>

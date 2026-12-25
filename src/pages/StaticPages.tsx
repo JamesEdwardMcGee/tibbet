@@ -60,6 +60,11 @@ export function PrivacyPage() {
             canvas, and save a copy only when you press Save. Images are never uploaded.
           </li>
           <li>
+            <strong>Grab Text</strong> reads words from screenshots in this browser with a text reader built into
+            Tibbet. The screenshot and its words stay in memory and are never uploaded. See “Grab Text and your
+            screenshots” below.
+          </li>
+          <li>
             <strong>Snippets</strong> saves your snippets, and <strong>Clean Paste</strong> saves your recipe
             choices, in the local storage of this browser or app on this device.
           </li>
@@ -97,6 +102,14 @@ export function PrivacyPage() {
           your audio or transcript. If you do not want audio
           to leave your device, use a browser that does speech recognition on your device. Voice typing needs a
           microphone, and some browsers also need an internet connection.
+        </p>
+
+        <h2>Grab Text and your screenshots</h2>
+        <p>
+          Grab Text uses a text reader (Tesseract) bundled with Tibbet. It reads English words from screenshots on
+          your device. The screenshot and the words it finds are not sent to Tibbet or any other service. The first
+          time you use Grab Text, the browser downloads the reader files from this website and keeps a copy for
+          offline use. After that, Grab Text works without a connection.
         </p>
 
         <h2>Clipboard</h2>
@@ -154,7 +167,8 @@ export function SupportPage() {
           <h3>Does Tibbet work offline?</h3>
           <p>
             Yes. After the app has loaded once, the web version works offline. Installed copies open straight from
-            your device. Read-aloud voices marked “on device” also work offline.
+            your device. Read-aloud voices marked “on device” also work offline. The first use of Grab Text needs a
+            connection to load the text reader; after that, it works offline too.
           </p>
 
           <h3>Where are my snippets and settings?</h3>
@@ -171,6 +185,13 @@ export function SupportPage() {
             Allow microphone access when the browser asks, and check that the right microphone is selected in
             your system sound settings. Edge and Chrome usually use an internet speech service, so they need a
             connection. Firefox 160 and later work on your device.
+          </p>
+
+          <h3>Grab Text finds no words, or the words are wrong.</h3>
+          <p>
+            Grab Text reads English text and works best on sharp screenshots with clear, dark letters. Its first read
+            needs an internet connection so Tibbet can load the text reader; after that, it works offline. If a word
+            is wrong, click the words on the page and fix them before you copy them.
           </p>
 
           <h3>The Island does not stay on top of other windows.</h3>

@@ -9,6 +9,7 @@ dist-ssr/
 # Generated assets (recreated by `npm run assets`, which `npm run build` runs first)
 public/icons/
 public/screenshots/
+public/ocr/
 public/og-image.png
 store-assets/store-logo-300.png
 

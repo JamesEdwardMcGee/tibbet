@@ -1,6 +1,6 @@
 # Tibbet
 
-**Little tools that feel good.** Nine small, satisfying tools in one tidy app for everyday computer chores. Works offline, no account, and your files and notes stay on your device.
+**Little tools that feel good.** Ten small, satisfying tools in one tidy app for everyday computer chores. Works offline, no account, and your files and notes stay on your device.
 
 - **Live PWA (preview):** https://tibbet-1wdlzq-preview.freebuff.site
 - **Repository:** https://github.com/JamesEdwardMcGee/tibbet
@@ -18,15 +18,16 @@
 | **Clean Paste** | Tidies messy text copied from PDFs, emails, and the web. | Six optional fixes: curly quotes, em/en dashes, hidden characters, spacing, list markers, empty lines. Live diff stats, one-click copy, `Ctrl+Enter` shortcut. |
 | **Privacy Blur** | Hides private parts of a screenshot before you share it. | Mosaic and blackout brushes in three sizes, undo, clear, copy, save PNG. Pixels are replaced, not just covered. Accepts drop, paste, or file picker. |
 | **Drop Chute** | Makes photos much smaller. | Up to 12 images at once; WebP, JPEG, or PNG; max width and quality controls; before/after sizes and savings; save one or all. |
+| **Grab Text** | Copies the words out of a screenshot on your device. | Accepts drop, paste, or file picker. Editable result, confidence pill, plain-language progress, copy, demo note, clear and retry. Reads English text with a text reader bundled in the app (Tesseract); no uploads. Works offline after the first read. |
 | **Snippets** | Keeps text you type again and again one click away. | Starter snippets, search, auto-save on device, copy, delete with Undo. |
 | **Desk Dial** | A timer you set by turning a big, tactile knob. | Drag or use arrow keys; presets for 3, 5, 25, and 45 minutes; soft Web Audio chime; optional desktop alert; +1 minute; countdown in the tab title. |
 | **Read To Me** | Reads text aloud and follows along. | Browser/OS voices, speed control, pause/resume/stop, automatic retry with the default voice if a chosen voice fails. |
 
-Four more ideas (Grab Text, Clip Stash, Color Pick, Local Whisper) are shown as non-clickable "Soon" cards on the home screen.
+Three more ideas (Clip Stash, Color Pick, Local Whisper) are shown as non-clickable "Soon" cards on the home screen.
 
 ## Why it feels different
 
-- **Local first.** Text, images, snippets, macros, the Island timer and note, and dictation drafts are handled in the browser on the device. There is no Tibbet backend, no account, no analytics, and no ads. Dictate uses the browser's speech recognition: Edge and Chrome usually send audio to the browser maker's speech service, while Firefox 160 and later do speech recognition on the device.
+- **Local first.** Text, images, screenshot words, snippets, macros, the Island timer and note, and dictation drafts are handled in the browser on the device. There is no Tibbet backend, no account, no analytics, and no ads. Grab Text uses a text reader bundled with Tibbet, so screenshots never go to a third party. Dictate uses the browser's speech recognition: Edge and Chrome usually send audio to the browser maker's speech service, while Firefox 160 and later do speech recognition on the device.
 - **Installable PWA.** Valid web manifest, maskable icons, shortcuts, 10 screenshots, and a service worker for offline use.
 - **One calm design system.** Warm paper background, serif display type, bold card colours, clear focus styles, reduced-motion support, and responsive layouts from 390 px to 1920 px.
 - **Small, honest tools.** Each card does one job and gets out of the way.
@@ -40,22 +41,22 @@ npm install
 npm run dev        # http://localhost:3000
 npm run build      # type-check and build to dist/
 npm run preview    # serve dist/ on http://localhost:4173
-npm test           # 41 unit tests (clean, speech, dictate, macros, island)
+npm test           # 49 unit tests (clean, speech, dictate, macros, island, grabtext)
 npm run typecheck
-npm run assets     # regenerate icons, store logo, share image, manifest JPEGs
+npm run assets     # regenerate icons, store logo, share image, text-reader files, manifest JPEGs
 ```
 
 ## Privacy
 
-Tibbet does not collect, store, sell, or share personal data. Clean Paste text is not saved. Snippets, macros, the Dictate draft, the Island timer and note, the Clean Paste recipe, and tool settings are kept in local storage on the device. Read To Me uses the voices the browser provides; some browser voices use an internet service, so pick a voice marked "on device" for private text. Dictate depends on the browser's speech service: Edge and Chrome usually send audio to their speech service, and Firefox 160+ recognizes speech on the device. Tibbet itself never receives your audio or transcript.
+Tibbet does not collect, store, sell, or share personal data. Clean Paste text is not saved. Snippets, macros, the Dictate draft, the Island timer and note, the Clean Paste recipe, and tool settings are kept in local storage on the device. Read To Me uses the voices the browser provides; some browser voices use an internet service, so pick a voice marked "on device" for private text. Dictate depends on the browser's speech service: Edge and Chrome usually send audio to their speech service, and Firefox 160+ recognizes speech on the device. Tibbet itself never receives your audio or transcript. Grab Text reads words from screenshots with a text reader bundled in the app; the screenshot and its words stay in memory and are never uploaded. The first read downloads the reader files from the site and the browser keeps them for offline use.
 
 The policy is published in the app at `/privacy` and in [docs/privacy-policy.md](docs/privacy-policy.md). Support is at `/support` and https://github.com/JamesEdwardMcGee/tibbet/issues.
 
 ## PWA and store assets
 
 - `public/manifest.webmanifest` — name, icons, 10 wide screenshots, 4 shortcuts, standalone display.
-- `public/sw.js` — network-first for pages with an offline fallback, cache-first for static assets (cache `tibbet-v1.1.0`).
-- `store-assets/screenshots/` — ten 1440×900 PNG screenshots for the Microsoft Store listing (home + nine tools).
+- `public/sw.js` — network-first for pages with an offline fallback, cache-first for static assets (cache `tibbet-v1.2.0`).
+- `store-assets/screenshots/` — ten 1440×900 PNG screenshots for the Microsoft Store listing (home, Dictate, Island, Macro Deck, Clean Paste, Desk Dial, Privacy Blur, Drop Chute, Read To Me, Grab Text).
 - `store-assets/store-logo-300.png` — 300×300 Store logo (generated by `npm run assets`).
 - `public/screenshots/` — JPEG copies for the web manifest (generated from the PNGs by `npm run assets`).
 - [docs/store-listing.md](docs/store-listing.md) — ready-to-paste listing copy, URLs, and field values.
@@ -76,12 +77,12 @@ After any app change: `npm run build`, then deploy the new `dist/` with the same
 src/
   App.tsx, main.tsx, tools.ts, styles.css
   components/     Brand, Toast, ToolHeader, ToolArt
-  lib/            clean, speech, dictate, macros, island, clipboard, storage, audio, format, router
+  lib/            clean, speech, dictate, macros, island, grabtext, ocr, clipboard, storage, audio, format, router
   pages/          Home, Privacy, Support, NotFound
-  styles/         base, home, tools, extra-tools, tools-media
-  tools/          Dictate, Island, Macros, CleanPaste, PrivacyBlur, DropChute, Snippets, DeskDial, ReadToMe
-public/           manifest, service worker, SVG icon sources, robots.txt
-scripts/          generate-assets.mjs (icons, logo, share image, screenshot JPEGs)
+  styles/         base, home, tools, extra-tools, tools-media, grab-text
+  tools/          Dictate, Island, Macros, CleanPaste, PrivacyBlur, DropChute, GrabText, Snippets, DeskDial, ReadToMe
+public/           manifest, service worker, SVG icon sources, robots.txt, ocr/ (generated)
+scripts/          generate-assets.mjs (icons, logo, share image, text-reader files, screenshot JPEGs)
 site/worker.js    Static asset worker for hosting
 store-assets/     Store screenshots (PNG), Store logo
 docs/             Listing copy, privacy policy, Store submission runbook
@@ -93,6 +94,7 @@ docs/             Listing copy, privacy policy, Store submission runbook
 - **Island always-on-top needs Document Picture-in-Picture.** Edge and Chrome on desktop support it. The real always-on-top window could not be opened in the headless test browser (it crashed that browser), so the PiP integration path was checked with a stand-in window and the small-window fallback was checked for real. Try the always-on-top window in Edge or Chrome on Windows.
 - **Dictate needs a microphone and browser speech support.** It was checked in headless Chrome with a simulated speech engine, not with a real microphone. Edge and Chrome usually send audio to their speech service, so they need an internet connection. Firefox 160+ on desktop recognizes speech on the device.
 - **Read-aloud voice quality and word highlighting depend on the browser and voice.** Spoken audio and word highlighting could not be heard or seen in the headless test browser.
+- **Grab Text reads English text and works best on sharp, printed screenshots.** Accuracy varies with image quality, small type, and stylised lettering; check the words before you use them. The first read needs an internet connection to load the bundled text reader (about 4.3 MB compressed, cached afterwards); if that download is blocked, mobile data can be used or the page reloaded on Wi-Fi. The reader files are generated into `public/ocr/` at build time.
 - **No sync between devices.** Clearing site data or uninstalling the app removes local snippets, macros, drafts, notes, and settings.
 - **The Microsoft Store package has not been generated or submitted yet.** That needs a Partner Center account and identity values that only the account owner can create.
 

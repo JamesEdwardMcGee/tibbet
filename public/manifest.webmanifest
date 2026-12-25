@@ -1,7 +1,7 @@
 {
   "name": "Tibbet — little tools that feel good",
   "short_name": "Tibbet",
-  "description": "Nine little tools for everyday computer chores: voice typing, a floating timer and note, one-click routines, clean pasted text, a tactile desk timer, private image blur, image slimming, read-aloud, and snippets. Works offline. No account.",
+  "description": "Ten little tools for everyday computer chores: voice typing, a floating timer and note, one-click routines, clean pasted text, a tactile desk timer, private image blur, image slimming, screenshot text grab, read-aloud, and snippets. Works offline. No account.",
   "id": "/",
   "start_url": "/",
   "scope": "/",
@@ -40,7 +40,7 @@
       "sizes": "1440x900",
       "type": "image/jpeg",
       "form_factor": "wide",
-      "label": "The Tibbet deck with nine tools ready to use"
+      "label": "The Tibbet deck with ten tools ready to use"
     },
     {
       "src": "/screenshots/02-dictate.jpg",
@@ -99,11 +99,11 @@
       "label": "Read To Me reads text aloud and follows along"
     },
     {
-      "src": "/screenshots/10-snippets.jpg",
+      "src": "/screenshots/10-grab-text.jpg",
       "sizes": "1440x900",
       "type": "image/jpeg",
       "form_factor": "wide",
-      "label": "Snippets keeps text you use often one click away"
+      "label": "Grab Text copies the words out of a screenshot on the device"
     }
   ],
   "shortcuts": [

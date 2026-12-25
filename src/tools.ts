@@ -4,6 +4,7 @@ import {
   ImageDown,
   Mic,
   PictureInPicture2,
+  ScanText,
   StickyNote,
   Timer,
   Volume2,
@@ -20,6 +21,7 @@ export type ToolId =
   | 'clean-paste'
   | 'privacy-blur'
   | 'drop-chute'
+  | 'grab-text'
   | 'snippets'
   | 'desk-dial'
   | 'read-to-me';
@@ -98,6 +100,17 @@ export const TOOLS: ToolMeta[] = [
     cardBlurb: 'Shrink heavy images for email, chat, and the web.',
     tone: 'peach',
     icon: ImageDown,
+  },
+  {
+    id: 'grab-text',
+    path: '/tools/grab-text',
+    title: 'Grab Text',
+    kicker: 'Screenshot reader',
+    blurb:
+      'Drop or paste a screenshot. Tibbet reads the words on this device, then you can fix them and copy them.',
+    cardBlurb: 'Copy the words out of a screenshot. No upload.',
+    tone: 'sky',
+    icon: ScanText,
   },
   {
     id: 'snippets',

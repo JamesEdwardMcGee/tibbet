@@ -1,5 +1,5 @@
 /* Tibbet service worker: offline-ready, network-first for pages, cache-first for assets. */
-const CACHE = 'tibbet-v1.1.0';
+const CACHE = 'tibbet-v1.2.0';
 
 self.addEventListener('install', () => {
   self.skipWaiting();

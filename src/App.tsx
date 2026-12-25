@@ -15,6 +15,7 @@ import { Snippets } from './tools/Snippets';
 import { Dictate } from './tools/Dictate';
 import { Island, IslandLive } from './tools/Island';
 import { Macros } from './tools/Macros';
+import { GrabText } from './tools/GrabText';
 
 type InstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -43,6 +44,8 @@ function renderPage(path: string): ReactNode {
       return <Island />;
     case '/tools/macros':
       return <Macros />;
+    case '/tools/grab-text':
+      return <GrabText />;
     case '/privacy':
       return <PrivacyPage />;
     case '/support':
@@ -184,7 +187,7 @@ function Shell() {
             </p>
           </div>
           <div className="side-bottom">
-            <span>Tibbet v1.1.0</span>
+            <span>Tibbet v1.2.0</span>
             <span className="side-links">
               <Link to="/privacy">Privacy</Link>
               <span aria-hidden="true">·</span>

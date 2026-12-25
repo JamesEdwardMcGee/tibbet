@@ -304,6 +304,34 @@ export function MacroArt() {
   );
 }
 
+export function GrabTextArt() {
+  return (
+    <svg viewBox="0 0 360 180" className="art-svg" aria-hidden="true" focusable="false">
+      <g transform="rotate(-2 168 90)">
+        <rect x="46" y="28" width="228" height="126" rx="18" fill="#FFFDF8" stroke="#1D1B16" strokeWidth="3" />
+        <rect x="66" y="46" width="82" height="10" rx="5" fill="#1D1B16" />
+        <rect x="62" y="72" width="138" height="30" rx="8" fill="#F2C84B" />
+        <rect x="72" y="82" width="108" height="10" rx="5" fill="#1D1B16" />
+        <rect x="66" y="116" width="166" height="10" rx="5" fill="#1D1B16" opacity=".7" />
+        <rect x="66" y="135" width="94" height="10" rx="5" fill="#1D1B16" opacity=".36" />
+        <g fill="none" stroke="#EF5B2A" strokeWidth="3.2" strokeLinecap="round">
+          <path d="M54 83 V74 a8 8 0 0 1 8 -8 H72" />
+          <path d="M208 83 V74 a8 8 0 0 0 -8 -8 H190" />
+          <path d="M54 91 V100 a8 8 0 0 0 8 8 H72" />
+          <path d="M208 91 V100 a8 8 0 0 1 -8 8 H190" />
+        </g>
+      </g>
+      <g>
+        <circle cx="288" cy="126" r="26" fill="#EF5B2A" stroke="#1D1B16" strokeWidth="3" />
+        <rect x="274" y="112" width="16" height="20" rx="4" fill="none" stroke="#FBF7EE" strokeWidth="2.6" />
+        <rect x="280" y="118" width="16" height="20" rx="4" fill="#FBF7EE" stroke="#1D1B16" strokeWidth="2.4" />
+      </g>
+      <path d="M314 38 l4 8 l8 4 l-8 4 l-4 8 l-4 -8 l-8 -4 l8 -4z" fill="#FBF7EE" stroke="#1D1B16" strokeWidth="2.4" strokeLinejoin="round" />
+      <path d="M30 128 l3 6 l6 3 l-6 3 l-3 6 l-3 -6 l-6 -3 l6 -3z" fill="#FBF7EE" stroke="#1D1B16" strokeWidth="2.2" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export const TOOL_ART: Record<ToolId, ReactNode> = {
   dictate: <DictateArt />,
   island: <IslandArt />,
@@ -313,5 +341,6 @@ export const TOOL_ART: Record<ToolId, ReactNode> = {
   'privacy-blur': <BlurArt />,
   'read-to-me': <ReadArt />,
   'drop-chute': <DropArt />,
+  'grab-text': <GrabTextArt />,
   snippets: <SnippetArt />,
 };

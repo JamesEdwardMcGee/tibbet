@@ -587,30 +587,34 @@
 
 .tool-card--privacy-blur,
 .tool-card--drop-chute,
-.tool-card--snippets {
+.tool-card--grab-text,
+.tool-card--snippets,
+.tool-card--desk-dial,
+.tool-card--read-to-me {
   min-height: 336px;
 }
 
 .tool-card--privacy-blur .tool-art,
 .tool-card--drop-chute .tool-art,
-.tool-card--snippets .tool-art {
+.tool-card--grab-text .tool-art,
+.tool-card--snippets .tool-art,
+.tool-card--desk-dial .tool-art,
+.tool-card--read-to-me .tool-art {
   min-height: 132px;
 }
 
 .tool-card--privacy-blur .art-svg,
 .tool-card--drop-chute .art-svg,
-.tool-card--snippets .art-svg {
+.tool-card--grab-text .art-svg,
+.tool-card--snippets .art-svg,
+.tool-card--desk-dial .art-svg,
+.tool-card--read-to-me .art-svg {
   max-height: 146px;
 }
 
 .tool-card--snippets .tool-card-copy h3,
 .workshop-card h3 {
   font-size: 28px;
-}
-
-.tool-card--desk-dial,
-.tool-card--read-to-me {
-  min-height: 344px;
 }
 
 .tool-card--read-to-me .tool-card-copy p {
@@ -685,7 +689,7 @@
 
 .soon-list {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px 10px;
   margin: 0;
   padding: 0;
@@ -824,7 +828,7 @@
   }
 
   .soon-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .section-note {

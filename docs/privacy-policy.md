@@ -15,6 +15,7 @@ Tibbet has no accounts, no ads, no analytics, and no tracking. We do not run a s
 - **Clean Paste** reads and tidies text in the open window. The text is not saved.
 - **Desk Dial** keeps your last timer length, sound choice, and notification permission in local storage.
 - **Privacy Blur** and **Drop Chute** read images into memory, edit them on a canvas, and save a copy only when you press Save. Images are never uploaded.
+- **Grab Text** reads words from screenshots with a text reader (Tesseract) bundled with Tibbet. The screenshot and the words stay in memory and are never uploaded. See “Grab Text and your screenshots” below.
 - **Read To Me** passes your text to your browser's or operating system's speech engine. Tibbet does not receive or record your text or audio.
 - **Snippets** saves your snippets, and Clean Paste saves your recipe choices, in the local storage of this browser or app on this device.
 - **Dictate** saves your transcript as a draft in local storage. When you press Save to Snippets, the text joins your snippets on this device. See “Dictate and your speech service” below for how speech recognition works.
@@ -31,6 +32,10 @@ Read To Me asks your browser or operating system to read text aloud. Many voices
 
 Dictate uses the speech recognition built into your browser. In Microsoft Edge and Google Chrome, speech recognition usually sends audio to the browser maker's speech service to turn it into text. That audio is handled by the browser maker under its own privacy policy. Firefox 160 and later do speech recognition on your device, and other browsers follow their own speech settings. Tibbet does not receive, keep, or send your audio or transcript. If you do not want audio to leave your device, use a browser that does speech recognition on your device. Voice typing needs a microphone, and some browsers also need an internet connection.
 
+## Grab Text and your screenshots
+
+Grab Text uses a text reader (Tesseract) bundled with Tibbet. It reads English words from screenshots on your device. The screenshot and the words it finds are not sent to Tibbet or any other service. The first time you use Grab Text, the browser downloads the reader files from this website and keeps a copy for offline use. After that, Grab Text works without a connection.
+
 ## Clipboard
 
 Tibbet reads or writes your clipboard only when you press Paste, Copy, or Run (in Macro Deck). The clipboard is used for that action only.
@@ -41,7 +46,7 @@ If you enable **Desktop alert** in Desk Dial, the app asks your browser for noti
 
 ## Offline cache
 
-Tibbet uses a service worker and browser cache to keep the app's own files available offline. This cache contains app files, not your text or images.
+Tibbet uses a service worker and browser cache to keep the app's own files available offline. This cache contains app files, including the Grab Text reader files, not your text or images.
 
 ## Website, Store, and hosting
 
