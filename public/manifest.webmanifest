@@ -1,7 +1,7 @@
 {
   "name": "Tibbet — little tools that feel good",
   "short_name": "Tibbet",
-  "description": "Ten little tools for everyday computer chores: voice typing, a floating timer and note, one-click routines, clean pasted text, a tactile desk timer, private image blur, image slimming, screenshot text grab, read-aloud, and snippets. Works offline. No account.",
+  "description": "Ten little tools for everyday computer chores: voice typing with browser speech or your own Groq key, a floating timer and note, one-click routines, clean pasted text, a tactile desk timer, private image blur, image slimming, screenshot text grab, read-aloud, and snippets. Works offline. No account.",
   "id": "/",
   "start_url": "/",
   "scope": "/",
@@ -47,7 +47,7 @@
       "sizes": "1440x900",
       "type": "image/jpeg",
       "form_factor": "wide",
-      "label": "Dictate turns speech into text with voice commands for punctuation"
+      "label": "Dictate turns speech into text, with browser speech or your own Groq key"
     },
     {
       "src": "/screenshots/03-island.jpg",

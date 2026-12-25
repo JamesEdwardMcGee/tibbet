@@ -44,7 +44,7 @@ export const TOOLS: ToolMeta[] = [
     title: 'Dictate',
     kicker: 'Voice typing',
     blurb:
-      'Talk instead of typing. Your words appear as you speak and you can edit them on the page. Say simple commands for punctuation and line breaks, then copy the text or save it to Snippets.',
+      'Talk instead of typing. Use your browser’s speech recognition or add your own Groq key. Say simple commands for punctuation and line breaks, then copy the text or save it to Snippets.',
     cardBlurb: 'Speak your text. Add punctuation by voice. Copy it in one tap.',
     tone: 'sky',
     icon: Mic,

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, Copy, Info, Mic, ShieldCheck, Square, StickyNote, Trash2 } from 'lucide-react';
+import { Check, Copy, Eye, EyeOff, Info, KeyRound, Mic, ShieldCheck, Square, StickyNote, Trash2 } from 'lucide-react';
 import { ToolHeader } from '../components/ToolHeader';
 import { useToast } from '../components/Toast';
 import { TOOL_BY_ID } from '../tools';
@@ -19,14 +19,27 @@ import {
   mergeDictation,
   type SpeechRecognitionLike,
 } from '../lib/dictate';
+import {
+  canUseGroqVoice,
+  checkGroqKey,
+  cleanGroqText,
+  describeGroqFailure,
+  normalizeGroqKey,
+  startGroqDictation,
+  type GroqSessionHandle,
+} from '../lib/groq-voice';
 
 const DRAFT_KEY = 'tibbet.dictate.draft.v1';
 const LANG_KEY = 'tibbet.dictate.lang.v1';
 const COMMANDS_KEY = 'tibbet.dictate.commands.v1';
 const SNIPPETS_KEY = 'tibbet.snippets.v1';
+const GROQ_KEY = 'tibbet.dictate.groq.v1';
+const GROQ_KEYS_URL = 'https://console.groq.com/keys';
+const GROQ_PRIVACY_URL = 'https://groq.com/privacy-policy';
 
 type Status = 'idle' | 'listening';
 type StoredSnippet = { id: string; title: string; body: string; updatedAt: number };
+type KeyNotice = { tone: 'ok' | 'bad'; text: string };
 
 function loadDraft(): string {
   const stored = loadJSON<unknown>(DRAFT_KEY, '');
@@ -41,6 +54,11 @@ function loadLang(): string {
 function loadCommands(): boolean {
   const stored = loadJSON<unknown>(COMMANDS_KEY, true);
   return typeof stored === 'boolean' ? stored : true;
+}
+
+function loadGroqKey(): string {
+  const stored = loadJSON<unknown>(GROQ_KEY, '');
+  return typeof stored === 'string' ? normalizeGroqKey(stored) : '';
 }
 
 function loadStoredSnippets(): StoredSnippet[] {
@@ -71,6 +89,15 @@ export function Dictate() {
   const router = useRouter();
 
   const [supported] = useState(() => getSpeechRecognitionCtor() !== null);
+  const [groqCapable] = useState(() => canUseGroqVoice());
+  const [groqKey, setGroqKey] = useState<string>(loadGroqKey);
+  const [keyPanelOpen, setKeyPanelOpen] = useState<boolean>(() => !supported && !groqKey);
+  const [keyInput, setKeyInput] = useState('');
+  const [keyVisible, setKeyVisible] = useState(false);
+  const [keyChecking, setKeyChecking] = useState(false);
+  const [keyNotice, setKeyNotice] = useState<KeyNotice | null>(null);
+  const [starting, setStarting] = useState(false);
+  const [groqPending, setGroqPending] = useState(0);
   const [text, setText] = useState<string>(loadDraft);
   const [interim, setInterim] = useState('');
   const [status, setStatus] = useState<Status>('idle');
@@ -80,10 +107,14 @@ export function Dictate() {
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
+  const groqMode = groqKey.length > 0;
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const shouldListenRef = useRef(false);
   const commandsRef = useRef(commandsOn);
   const langRef = useRef(lang);
+  const groqKeyRef = useRef(groqKey);
+  const groqSessionRef = useRef<{ id: number; handle: GroqSessionHandle } | null>(null);
+  const groqSeqRef = useRef(0);
   const transcriptRef = useRef<HTMLTextAreaElement>(null);
   const copiedTimer = useRef<number | null>(null);
 
@@ -102,10 +133,14 @@ export function Dictate() {
   }, [commandsOn]);
 
   useEffect(() => {
+    groqKeyRef.current = groqKey;
+  }, [groqKey]);
+
+  useEffect(() => {
     if (status !== 'listening') return;
     const node = transcriptRef.current;
     if (node) node.scrollTop = node.scrollHeight;
-  }, [text, interim, status]);
+  }, [text, interim, status, groqPending]);
 
   useEffect(() => {
     if (status !== 'listening') return;
@@ -119,6 +154,10 @@ export function Dictate() {
       const recognition = recognitionRef.current;
       recognitionRef.current = null;
       if (recognition) detachRecognition(recognition);
+      groqSeqRef.current += 1;
+      const session = groqSessionRef.current;
+      groqSessionRef.current = null;
+      session?.handle.cancel();
       if (copiedTimer.current !== null) window.clearTimeout(copiedTimer.current);
     },
     [],
@@ -236,9 +275,131 @@ export function Dictate() {
     }
   }, []);
 
+  const startGroqListening = useCallback(async () => {
+    const key = groqKeyRef.current;
+    if (!key) {
+      setKeyPanelOpen(true);
+      return;
+    }
+
+    // Drop any session that is still sending its last piece; its callbacks have an old id.
+    const id = groqSeqRef.current + 1;
+    groqSeqRef.current = id;
+    const previous = groqSessionRef.current;
+    groqSessionRef.current = null;
+    previous?.handle.cancel();
+
+    setError(null);
+    setStarting(true);
+    setGroqPending(0);
+    try {
+      const handle = await startGroqDictation({
+        apiKey: key,
+        language: langRef.current,
+        onText: (raw) => {
+          if (groqSeqRef.current !== id) return;
+          const cleaned = commandsRef.current ? applyVoiceCommands(raw) : cleanGroqText(raw);
+          if (cleaned) setText((current) => mergeDictation(current, cleaned));
+        },
+        onPending: (count) => {
+          if (groqSeqRef.current === id) setGroqPending(count);
+        },
+        onError: (failure) => {
+          if (groqSeqRef.current !== id) return;
+          groqSessionRef.current = null;
+          setStatus('idle');
+          setInterim('');
+          setGroqPending(0);
+          setError(describeGroqFailure(failure));
+        },
+      });
+      if (groqSeqRef.current !== id) {
+        handle.cancel();
+        return;
+      }
+      groqSessionRef.current = { id, handle };
+      setElapsed(0);
+      setStatus('listening');
+    } catch (failure) {
+      if (groqSeqRef.current === id) setError(describeGroqFailure(failure));
+    } finally {
+      if (groqSeqRef.current === id) setStarting(false);
+    }
+  }, []);
+
+  const stopGroqListening = useCallback(() => {
+    setStatus('idle');
+    setInterim('');
+    const session = groqSessionRef.current;
+    if (!session) return;
+    // The microphone closes at once. The last piece keeps uploading and lands when Groq answers.
+    void session.handle.stop();
+  }, []);
+
+  /** Stop whichever engine is running. Used before the key changes or is removed. */
+  const haltVoice = () => {
+    stopListening();
+    setStatus('idle');
+    setStarting(false);
+    groqSeqRef.current += 1;
+    const session = groqSessionRef.current;
+    groqSessionRef.current = null;
+    session?.handle.cancel();
+    setGroqPending(0);
+  };
+
+  const handleSaveKey = async () => {
+    if (keyChecking) return;
+    const key = normalizeGroqKey(keyInput);
+    if (!key) {
+      setKeyNotice({ tone: 'bad', text: 'Paste your Groq key first.' });
+      return;
+    }
+    setKeyChecking(true);
+    setKeyNotice(null);
+    const result = await checkGroqKey(key);
+    setKeyChecking(false);
+    if (result === 'valid') {
+      haltVoice();
+      setError(null);
+      groqKeyRef.current = key;
+      setGroqKey(key);
+      saveJSON(GROQ_KEY, key);
+      setKeyInput('');
+      setKeyVisible(false);
+      setKeyNotice({ tone: 'ok', text: 'Key saved. Groq voice is on.' });
+      return;
+    }
+    if (result === 'invalid') {
+      setKeyNotice({ tone: 'bad', text: 'Groq did not accept that key. Check it, then try again.' });
+    } else if (result === 'unreachable') {
+      setKeyNotice({ tone: 'bad', text: 'Could not reach Groq to check the key. Check your connection, then try again.' });
+    } else {
+      setKeyNotice({ tone: 'bad', text: 'Groq could not check the key right now. Try again in a moment.' });
+    }
+  };
+
+  const handleRemoveKey = () => {
+    haltVoice();
+    setError(null);
+    groqKeyRef.current = '';
+    setGroqKey('');
+    saveJSON(GROQ_KEY, '');
+    setKeyInput('');
+    setKeyVisible(false);
+    setKeyNotice({ tone: 'ok', text: 'Key removed. Dictate uses browser speech again.' });
+  };
+
   const toggleListening = () => {
-    if (status === 'listening') stopListening();
-    else startListening();
+    if (starting) return;
+    if (status === 'listening') {
+      if (groqMode) stopGroqListening();
+      else stopListening();
+    } else if (groqMode) {
+      void startGroqListening();
+    } else {
+      startListening();
+    }
   };
 
   const handleCopy = async () => {
@@ -292,17 +453,31 @@ export function Dictate() {
   };
 
   const listening = status === 'listening';
+  const transcribing = groqMode && groqPending > 0;
+  const voiceAvailable = groqMode ? groqCapable : supported;
   const words = countWords(text);
   const hasText = text.trim().length > 0;
+  const groqHint = groqMode && listening ? (groqPending > 0 ? 'Transcribing…' : 'Listening… speak now.') : '';
+  const ghost = interim || groqHint;
+  const statusLabel = listening ? 'Listening' : transcribing ? 'Transcribing…' : 'Ready';
+  const micLabel = starting ? 'Starting…' : listening ? 'Stop listening' : 'Start listening';
 
   return (
     <div className="tool-page dictate-page">
       <ToolHeader tool={tool} />
 
-      {!supported && (
+      {!groqMode && !supported && (
         <div className="notice notice--warn" role="status">
           <Info size={18} aria-hidden="true" />
-          Voice typing is not built into this browser. Open Tibbet in Microsoft Edge, Google Chrome, Firefox 160+, or Safari on a device with a microphone.
+          Voice typing is not built into this browser. Open Tibbet in Microsoft Edge, Google Chrome, Firefox 160+, or
+          Safari on a device with a microphone. Or add your own Groq key to record and transcribe here.
+        </div>
+      )}
+      {groqMode && !groqCapable && (
+        <div className="notice notice--warn" role="status">
+          <Info size={18} aria-hidden="true" />
+          Groq voice needs microphone recording, which this browser does not offer. Remove the key to use browser speech,
+          or open Tibbet in a newer browser.
         </div>
       )}
       {error && (
@@ -315,8 +490,12 @@ export function Dictate() {
       <div className="dictate-layout">
         <section className="paper-card dictate-stage" aria-label="Dictation">
           <div className="dictate-bar">
-            <span className={`status-pill ${listening ? 'status-pill--speaking' : ''}`} role="status" aria-live="polite">
-              {listening ? 'Listening' : 'Ready'}
+            <span
+              className={`status-pill ${listening || transcribing ? 'status-pill--speaking' : ''}`}
+              role="status"
+              aria-live="polite"
+            >
+              {statusLabel}
             </span>
             <div className="dictate-bar-tools">
               <select
@@ -344,8 +523,131 @@ export function Dictate() {
                 <span className="dictate-switch-dot" aria-hidden="true" />
                 Voice commands
               </button>
+              <button
+                type="button"
+                className={`dictate-groq-toggle ${groqMode ? 'is-on' : ''}`}
+                aria-expanded={keyPanelOpen}
+                aria-controls="dictate-groq-panel"
+                onClick={() => {
+                  setKeyPanelOpen((value) => !value);
+                  setKeyNotice(null);
+                }}
+                title={groqMode ? 'Groq voice is on. Open settings.' : 'Use your own Groq API key for dictation'}
+              >
+                <KeyRound size={15} aria-hidden="true" />
+                {groqMode ? 'Groq voice on' : 'Add Groq key'}
+              </button>
             </div>
           </div>
+
+          {keyPanelOpen && (
+            <section id="dictate-groq-panel" className="dictate-groq-panel" aria-label="Groq voice settings">
+              {groqMode ? (
+                <>
+                  <div className="dictate-groq-head">
+                    <span className="dictate-groq-on">
+                      <ShieldCheck size={16} aria-hidden="true" />
+                      Groq voice is on
+                    </span>
+                    <button type="button" className="btn btn--ghost btn--small" onClick={handleRemoveKey}>
+                      Remove key
+                    </button>
+                  </div>
+                  <p className="dictate-groq-copy">
+                    While you listen, Tibbet records audio and sends it to Groq to become text. Your key is saved in this
+                    browser and is sent only to Groq. Audio is handled under{' '}
+                    <a className="dictate-groq-link" href={GROQ_PRIVACY_URL} target="_blank" rel="noreferrer">
+                      Groq’s privacy policy
+                    </a>
+                    .
+                  </p>
+                </>
+              ) : (
+                <>
+                  <div className="dictate-groq-head">
+                    <div>
+                      <h2>Use your own Groq key</h2>
+                      <p className="dictate-groq-copy">
+                        With a Groq key, Dictate records while you speak and sends the audio to Groq to become text.
+                        Words appear about every 10 seconds as you pause, and right away when you stop. Your key stays
+                        in this browser.
+                      </p>
+                    </div>
+                    <a className="dictate-groq-link" href={GROQ_KEYS_URL} target="_blank" rel="noreferrer">
+                      Get a Groq key ↗
+                    </a>
+                  </div>
+                  <form
+                    className="dictate-groq-form"
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      void handleSaveKey();
+                    }}
+                  >
+                    <label className="sr-only" htmlFor="dictate-groq-key">
+                      Groq API key
+                    </label>
+                    <div className="dictate-key-field">
+                      <input
+                        id="dictate-groq-key"
+                        className="dictate-key-input"
+                        type={keyVisible ? 'text' : 'password'}
+                        value={keyInput}
+                        onChange={(event) => {
+                          setKeyInput(event.target.value);
+                          if (keyNotice?.tone === 'bad') setKeyNotice(null);
+                        }}
+                        placeholder="gsk_…"
+                        autoComplete="off"
+                        autoCapitalize="off"
+                        autoCorrect="off"
+                        spellCheck={false}
+                        disabled={keyChecking}
+                        aria-describedby="dictate-groq-note"
+                      />
+                      <button
+                        type="button"
+                        className="btn btn--icon-ghost dictate-key-eye"
+                        onClick={() => setKeyVisible((value) => !value)}
+                        aria-label={keyVisible ? 'Hide key' : 'Show key'}
+                        title={keyVisible ? 'Hide key' : 'Show key'}
+                      >
+                        {keyVisible ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />}
+                      </button>
+                    </div>
+                    <button
+                      type="submit"
+                      className="btn btn--dark btn--small"
+                      disabled={keyChecking || keyInput.trim().length === 0}
+                    >
+                      {keyChecking ? 'Checking…' : 'Save key'}
+                    </button>
+                  </form>
+                  <p id="dictate-groq-note" className="dictate-groq-note">
+                    Your key is stored only in this browser and is sent only to Groq. Groq bills each request to your
+                    Groq account, with a 10-second minimum. Groq handles the audio under{' '}
+                    <a className="dictate-groq-link" href={GROQ_PRIVACY_URL} target="_blank" rel="noreferrer">
+                      Groq’s privacy policy
+                    </a>
+                    .
+                  </p>
+                </>
+              )}
+              {keyNotice && (
+                <p
+                  className={`dictate-groq-notice ${keyNotice.tone === 'ok' ? 'is-ok' : 'is-bad'}`}
+                  role={keyNotice.tone === 'bad' ? 'alert' : 'status'}
+                >
+                  {keyNotice.text}
+                </p>
+              )}
+              {groqMode && !groqCapable && (
+                <p className="dictate-groq-notice is-bad" role="alert">
+                  This browser cannot record audio, so Groq voice cannot run here.
+                </p>
+              )}
+            </section>
+          )}
 
           <div className={`dictate-paper ${listening ? 'is-live' : ''}`} role="region" aria-label="Transcript">
             {hasText ? (
@@ -358,27 +660,31 @@ export function Dictate() {
                   aria-label="Transcript text. You can edit it."
                   spellCheck
                 />
-                {interim && (
+                {ghost && (
                   <p className="dictate-interim" aria-hidden="true">
-                    {!/\s$/.test(text) && !/^[.,!?;:]/.test(interim) ? ' ' : ''}
-                    {interim}
+                    {!/\s$/.test(text) && !/^[.,!?;:]/.test(ghost) ? ' ' : ''}
+                    {ghost}
                   </p>
                 )}
               </>
-            ) : interim ? (
+            ) : ghost ? (
               <p className="dictate-interim dictate-interim--solo" aria-hidden="true">
-                {interim}
+                {ghost}
               </p>
             ) : (
               <div className="dictate-placeholder">
                 <span className="dictate-placeholder-icon" aria-hidden="true">
                   <Mic size={25} strokeWidth={2} />
                 </span>
-                <h2>{listening ? 'Listening…' : 'What you say shows up here.'}</h2>
+                <h2>{listening ? 'Listening…' : transcribing ? 'Transcribing…' : 'What you say shows up here.'}</h2>
                 <p>
                   {listening
                     ? 'Speak at a normal pace. Pause between sentences for the best results.'
-                    : 'Press Start listening, allow the microphone, and speak at a normal pace.'}
+                    : transcribing
+                      ? 'Groq is turning your words into text. They will show up here in a moment.'
+                      : groqMode
+                        ? 'Press Start listening and speak. Groq writes the words as you pause, and right away when you stop.'
+                        : 'Press Start listening, allow the microphone, and speak at a normal pace.'}
                 </p>
               </div>
             )}
@@ -389,7 +695,7 @@ export function Dictate() {
               type="button"
               className={`btn btn--large dictate-mic-btn ${listening ? 'is-live' : 'btn--dark'}`}
               onClick={toggleListening}
-              disabled={!supported}
+              disabled={!voiceAvailable || starting}
               aria-pressed={listening}
             >
               {listening ? (
@@ -397,7 +703,7 @@ export function Dictate() {
               ) : (
                 <Mic size={18} aria-hidden="true" />
               )}
-              {listening ? 'Stop listening' : 'Start listening'}
+              {micLabel}
             </button>
             <div className="dictate-action-row">
               <button type="button" className="btn btn--ghost btn--small" onClick={() => void handleCopy()} disabled={!hasText}>
@@ -462,9 +768,24 @@ export function Dictate() {
 
       <p className="privacy-strip">
         <ShieldCheck size={16} aria-hidden="true" />
-        Dictate uses your browser’s speech recognition. Edge and Chrome usually send audio to their speech service to turn it
-        into text; Firefox 160 and later do it on your device. Other browsers follow their own speech settings. Tibbet does
-        not receive, keep, or send your audio. Your draft stays in this browser.
+        <span>
+          {groqMode ? (
+            <>
+              Groq voice is on. While you listen, Tibbet records audio and sends it to Groq (api.groq.com) with the key
+              saved in this browser. Groq turns it into text under{' '}
+              <a className="dictate-groq-link" href={GROQ_PRIVACY_URL} target="_blank" rel="noreferrer">
+                Groq’s privacy policy
+              </a>
+              . Tibbet has no server and never sees your audio or key. Your draft stays in this browser.
+            </>
+          ) : (
+            <>
+              Dictate uses your browser’s speech recognition. Edge and Chrome usually send audio to their speech service
+              to turn it into text; Firefox 160 and later do it on your device. Other browsers follow their own speech
+              settings. Tibbet does not receive, keep, or send your audio. Your draft stays in this browser.
+            </>
+          )}
+        </span>
       </p>
     </div>
   );

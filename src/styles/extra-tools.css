@@ -101,6 +101,204 @@
   transform: translateX(10px);
 }
 
+.dictate-groq-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 6px 14px 6px 11px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--card-soft);
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 750;
+  white-space: nowrap;
+  transition:
+    border-color 0.15s,
+    color 0.15s,
+    background-color 0.15s;
+}
+
+.dictate-groq-toggle:hover {
+  border-color: rgba(29, 27, 22, 0.4);
+}
+
+.dictate-groq-toggle svg {
+  flex: none;
+}
+
+.dictate-groq-toggle.is-on {
+  border-color: var(--ink);
+  background: var(--sky-soft);
+  color: var(--ink);
+}
+
+.dictate-groq-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 15px 18px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--card-soft);
+  background: color-mix(in srgb, var(--sky-soft) 55%, var(--card));
+}
+
+.dictate-groq-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.dictate-groq-head > div {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.dictate-groq-head h2 {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.dictate-groq-copy {
+  max-width: 540px;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  font-weight: 550;
+  line-height: 1.55;
+}
+
+.dictate-groq-on {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--sage);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.dictate-groq-on svg {
+  flex: none;
+}
+
+.dictate-groq-link {
+  color: var(--ink);
+  font-weight: 750;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 2px;
+}
+
+.dictate-groq-link:hover {
+  text-decoration-thickness: 2.5px;
+}
+
+.dictate-groq-head > .dictate-groq-link {
+  flex: none;
+  padding-top: 3px;
+  font-size: 12.5px;
+}
+
+.dictate-groq-head .btn {
+  flex: none;
+}
+
+.dictate-groq-form {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dictate-key-field {
+  position: relative;
+  display: flex;
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.dictate-key-input {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 46px 8px 13px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  transition: border-color 0.15s;
+}
+
+.dictate-key-input::placeholder {
+  color: var(--ink-faint);
+}
+
+.dictate-key-input:hover {
+  border-color: rgba(29, 27, 22, 0.4);
+}
+
+.dictate-key-input:focus {
+  border-color: var(--ink);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--butter);
+}
+
+.dictate-key-input:disabled {
+  opacity: 0.6;
+}
+
+.dictate-key-eye {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  min-height: 0;
+}
+
+.dictate-groq-form .btn {
+  flex: none;
+  min-height: 40px;
+}
+
+.dictate-groq-note {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.5;
+}
+
+.dictate-groq-notice {
+  margin: 0;
+  padding: 8px 11px;
+  border: 1.5px solid var(--ink);
+  border-radius: 10px;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.dictate-groq-notice.is-ok {
+  background: var(--sky-soft);
+}
+
+.dictate-groq-notice.is-bad {
+  background: var(--butter-soft);
+}
+
 .dictate-paper {
   position: relative;
   display: flex;
@@ -1383,6 +1581,10 @@ button.island-note-btn:hover {
     min-width: 0;
   }
 
+  .dictate-groq-panel {
+    padding: 13px 14px 14px;
+  }
+
   .dictate-paper {
     min-height: 240px;
     max-height: 46vh;
@@ -1475,6 +1677,14 @@ button.island-note-btn:hover {
 @media (max-width: 480px) {
   .dictate-controls {
     gap: 8px;
+  }
+
+  .dictate-key-field {
+    flex-basis: 100%;
+  }
+
+  .dictate-groq-form .btn {
+    flex: 1 1 100%;
   }
 
   .dictate-action-row {

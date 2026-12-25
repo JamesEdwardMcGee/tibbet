@@ -39,7 +39,7 @@ export function PrivacyPage() {
       lead="Tibbet has no accounts, no ads, no analytics, and no tracking. The tools run on your device, and files and notes stay in your browser."
     >
       <div className="paper-card static-card prose">
-        <p className="updated">Last updated: 24 December 2026</p>
+        <p className="updated">Last updated: 25 December 2026</p>
 
         <h2>The short version</h2>
         <p>
@@ -69,9 +69,10 @@ export function PrivacyPage() {
             choices, in the local storage of this browser or app on this device.
           </li>
           <li>
-            <strong>Dictate</strong> saves your transcript as a draft in local storage. When you press Save to
-            Snippets, the text joins your snippets on this device. See the next section for how speech recognition
-            works.
+            <strong>Dictate</strong> saves your transcript as a draft in local storage. If you add your own Groq API
+            key, the key is saved in local storage in this browser or app. When you press Save to Snippets, the text
+            joins your snippets on this device. See “Dictate and your speech service” below for how speech
+            recognition works.
           </li>
           <li>
             <strong>Island</strong> keeps its timer and pinned note in local storage, so they are there next time.
@@ -95,13 +96,26 @@ export function PrivacyPage() {
 
         <h2>Dictate and your speech service</h2>
         <p>
-          Dictate uses the speech recognition built into your browser. In Microsoft Edge and Google Chrome, speech
-          recognition usually sends audio to the browser maker’s speech service to turn it into text. That audio
-          is handled by the browser maker under its own privacy policy. Firefox 160 and later do speech recognition
-          on your device, and other browsers follow their own speech settings. Tibbet does not receive, keep, or send
-          your audio or transcript. If you do not want audio
-          to leave your device, use a browser that does speech recognition on your device. Voice typing needs a
-          microphone, and some browsers also need an internet connection.
+          By default, Dictate uses the speech recognition built into your browser. In Microsoft Edge and Google
+          Chrome, speech recognition usually sends audio to the browser maker’s speech service to turn it into text.
+          That audio is handled by the browser maker under its own privacy policy. Firefox 160 and later do speech
+          recognition on your device, and other browsers follow their own speech settings. Tibbet does not receive,
+          keep, or send your audio or transcript. If you do not want audio to leave your device, use a browser that
+          does speech recognition on your device. Voice typing needs a microphone, and some browsers also need an
+          internet connection.
+        </p>
+        <p>
+          If you add your own Groq API key, Dictate switches to Groq voice. While you listen, Tibbet records audio
+          from your microphone in this browser and sends it with your key to Groq’s speech-to-text service at
+          api.groq.com. Groq turns the audio into text under the{' '}
+          <a href="https://groq.com/privacy-policy" target="_blank" rel="noreferrer">
+            Groq Privacy Policy
+          </a>
+          . Tibbet has no server and never receives your key, audio, or transcript. The key stays in local storage in
+          this browser or app, is sent only to Groq, and is removed when you press Remove key or clear site data.
+          Groq bills your Groq account for the requests you make, with a minimum billed length of 10 seconds per
+          request. Remove the key at any time to return to browser speech. Groq voice needs an internet connection
+          and a browser that can record audio.
         </p>
 
         <h2>Grab Text and your screenshots</h2>
@@ -168,7 +182,8 @@ export function SupportPage() {
           <p>
             Yes. After the app has loaded once, the web version works offline. Installed copies open straight from
             your device. Read-aloud voices marked “on device” also work offline. The first use of Grab Text needs a
-            connection to load the text reader; after that, it works offline too.
+            connection to load the text reader; after that, it works offline too. Browser speech recognition and
+            Groq voice may need a connection, because audio can go to a speech service.
           </p>
 
           <h3>Where are my snippets and settings?</h3>
@@ -180,11 +195,33 @@ export function SupportPage() {
 
           <h3>Dictate does not start, or no words appear.</h3>
           <p>
-            Voice typing needs a browser with speech recognition and a microphone. Recent versions of Microsoft
-            Edge, Google Chrome, Firefox (160 and later), and Safari include it; Firefox on Android does not.
-            Allow microphone access when the browser asks, and check that the right microphone is selected in
-            your system sound settings. Edge and Chrome usually use an internet speech service, so they need a
-            connection. Firefox 160 and later work on your device.
+            Voice typing needs a microphone. Recent versions of Microsoft Edge, Google Chrome, Firefox (160 and
+            later), and Safari include browser speech recognition; Firefox on Android does not. Allow microphone
+            access when the browser asks, and check that the right microphone is selected in your system sound
+            settings. Edge and Chrome usually use an internet speech service, so they need a connection. Firefox 160
+            and later work on your device. If your browser has no speech recognition, or you would rather send audio
+            to Groq, add your own Groq key as described below.
+          </p>
+
+          <h3>How do I use my own Groq key for Dictate?</h3>
+          <p>
+            Open Dictate, press Add Groq key, paste a key from{' '}
+            <a href="https://console.groq.com/keys" target="_blank" rel="noreferrer">console.groq.com/keys</a>, and
+            press Save key. Tibbet checks the key with Groq and keeps it in this browser only. With a key saved,
+            Dictate records while you listen and sends the audio to Groq to become text. Words appear about every 10
+            seconds as you pause, and right away when you stop. Groq bills your Groq account, with a 10-second
+            minimum for each request, and handles the audio under its own{' '}
+            <a href="https://groq.com/privacy-policy" target="_blank" rel="noreferrer">
+              privacy policy
+            </a>
+            . Press Groq voice on, then Remove key, to go back to browser speech.
+          </p>
+
+          <h3>Groq did not accept my key, or Dictate cannot reach Groq.</h3>
+          <p>
+            Check that you copied the whole key and that it is active in your Groq account, then press Save key
+            again. If Tibbet says it could not reach Groq, check your internet connection. Audio goes to Groq only
+            while you listen with a key saved, so you can remove the key at any time to stop using Groq.
           </p>
 
           <h3>Grab Text finds no words, or the words are wrong.</h3>

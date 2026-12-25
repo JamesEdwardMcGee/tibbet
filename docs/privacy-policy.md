@@ -1,6 +1,6 @@
 # Tibbet Privacy Policy
 
-**Last updated:** 24 December 2026
+**Last updated:** 25 December 2026
 
 Tibbet is made by James McGee. This policy explains what Tibbet does with your information. In short: Tibbet does not collect, store, sell, or share your personal data.
 
@@ -18,7 +18,7 @@ Tibbet has no accounts, no ads, no analytics, and no tracking. We do not run a s
 - **Grab Text** reads words from screenshots with a text reader (Tesseract) bundled with Tibbet. The screenshot and the words stay in memory and are never uploaded. See “Grab Text and your screenshots” below.
 - **Read To Me** passes your text to your browser's or operating system's speech engine. Tibbet does not receive or record your text or audio.
 - **Snippets** saves your snippets, and Clean Paste saves your recipe choices, in the local storage of this browser or app on this device.
-- **Dictate** saves your transcript as a draft in local storage. When you press Save to Snippets, the text joins your snippets on this device. See “Dictate and your speech service” below for how speech recognition works.
+- **Dictate** saves your transcript as a draft in local storage. If you add your own Groq API key, the key is saved in local storage in this browser or app. When you press Save to Snippets, the text joins your snippets on this device. See “Dictate and your speech service” below for how speech recognition works.
 - **Island** keeps its timer and pinned note in local storage, so they are there next time.
 - **Macro Deck** saves your macros in local storage. When you press Run, it copies the text you chose and opens the links and email drafts you set up in new tabs.
 
@@ -30,7 +30,9 @@ Read To Me asks your browser or operating system to read text aloud. Many voices
 
 ## Dictate and your speech service
 
-Dictate uses the speech recognition built into your browser. In Microsoft Edge and Google Chrome, speech recognition usually sends audio to the browser maker's speech service to turn it into text. That audio is handled by the browser maker under its own privacy policy. Firefox 160 and later do speech recognition on your device, and other browsers follow their own speech settings. Tibbet does not receive, keep, or send your audio or transcript. If you do not want audio to leave your device, use a browser that does speech recognition on your device. Voice typing needs a microphone, and some browsers also need an internet connection.
+By default, Dictate uses the speech recognition built into your browser. In Microsoft Edge and Google Chrome, speech recognition usually sends audio to the browser maker's speech service to turn it into text. That audio is handled by the browser maker under its own privacy policy. Firefox 160 and later do speech recognition on your device, and other browsers follow their own speech settings. Tibbet does not receive, keep, or send your audio or transcript. If you do not want audio to leave your device, use a browser that does speech recognition on your device. Voice typing needs a microphone, and some browsers also need an internet connection.
+
+If you add your own Groq API key, Dictate switches to Groq voice. While you listen, Tibbet records audio from your microphone in this browser and sends it with your key to Groq's speech-to-text service at api.groq.com. Groq turns the audio into text under the Groq Privacy Policy (https://groq.com/privacy-policy). Tibbet has no server and never receives your key, audio, or transcript. The key stays in local storage in this browser or app, is sent only to Groq, and is removed when you press Remove key or clear site data. Groq bills your Groq account for the requests you make, with a minimum billed length of 10 seconds per request. Remove the key at any time to return to browser speech. Groq voice needs an internet connection and a browser that can record audio.
 
 ## Grab Text and your screenshots
 

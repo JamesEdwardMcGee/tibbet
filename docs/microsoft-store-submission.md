@@ -97,7 +97,7 @@ Use [store-listing.md](store-listing.md). Copy these values:
 
 ### Notes for certification (optional)
 
-> Tibbet is a static PWA. No sign-in, no purchases, no ads, and no Tibbet server. Text, image, screenshot text, snippet, macro, and note tools run in the browser on the device. Grab Text uses a text reader bundled with the app, so screenshots are never uploaded. Read To Me uses the browser's built-in speech voices. Dictate asks for microphone access when the user presses Start listening and uses the browser's speech recognition; Edge and Chrome usually send audio to the browser maker's speech service. Island opens an always-on-top timer and note window with Document Picture-in-Picture where supported, and a small normal window otherwise.
+> Tibbet is a static PWA. No sign-in, no purchases, no ads, and no Tibbet server. Text, image, screenshot text, snippet, macro, and note tools run in the browser on the device. Grab Text uses a text reader bundled with the app, so screenshots are never uploaded. Read To Me uses the browser's built-in speech voices. Dictate asks for microphone access when the user presses Start listening. By default it uses the browser's speech recognition; Edge and Chrome usually send audio to the browser maker's speech service. If the user chooses to add their own Groq API key, Dictate records audio and sends it only to Groq's speech-to-text service (api.groq.com) under the Groq Privacy Policy (https://groq.com/privacy-policy); the key is kept in local storage and Tibbet does not receive it. Island opens an always-on-top timer and note window with Document Picture-in-Picture where supported, and a small normal window otherwise.
 
 ## 6. Review and submit
 
